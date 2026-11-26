@@ -456,6 +456,7 @@ describe("loadParticipantView", () => {
       placeName: "Hafjell",
       slug: "winter-games",
       startsAt: START,
+      travel: true,
     });
     expect(view.phase).toEqual({
       day: 1,
@@ -581,6 +582,14 @@ describe("loadParticipantView", () => {
       out: null,
       published: false,
     });
+  });
+
+  it("says whether the big event has travel, for its wording (R25)", async () => {
+    expect((await myView()).event.travel).toBe(true);
+    db.update(E, "be1", { travel_enabled: false });
+    expect((await myView()).event.travel).toBe(false);
+    db.update(E, "be1", { travel_enabled: null });
+    expect((await myView()).event.travel).toBe(false);
   });
 
   it("maps links are web links only", async () => {
@@ -994,6 +1003,7 @@ describe("loadMyView", () => {
     expect(await my("winter-games", DURING, "u-stranger")).toEqual({
       eventName: "Winter Games",
       status: "not_participant",
+      travel: true,
     });
     expect(
       await loadMyView({
@@ -1003,7 +1013,13 @@ describe("loadMyView", () => {
         slug: "winter-games",
         userId: "u-me",
       })
-    ).toEqual({ eventName: "Vinterlekene", status: "over" });
+    ).toEqual({ eventName: "Vinterlekene", status: "over", travel: true });
+    event("be4", { slug: "buddy-week", travel_enabled: false });
+    expect(await my("buddy-week", DURING, "u-stranger")).toEqual({
+      eventName: "Winter Games",
+      status: "not_participant",
+      travel: false,
+    });
 
     const lastDay = await my(
       "winter-games",

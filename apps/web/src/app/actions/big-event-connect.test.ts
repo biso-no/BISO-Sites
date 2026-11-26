@@ -245,6 +245,15 @@ describe("resolveConnectToken", () => {
       eventName: "Winter Games",
       slug: "winter-games",
       state: "connected",
+      travel: false,
+    });
+    // The page's words follow whether the big event has travel (R25).
+    Object.assign(rows("big_events")[0] ?? {}, { travel_enabled: true });
+    await expect(resolveConnectToken(tokenFor("p-live"))).resolves.toEqual({
+      eventName: "Winter Games",
+      slug: "winter-games",
+      state: "connected",
+      travel: true,
     });
   });
 

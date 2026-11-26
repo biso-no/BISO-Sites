@@ -53,6 +53,11 @@ export function TripStates({
         </StateCard>
       );
     default:
-      return <StateCard icon={CalendarX} title={t("over.title")} />;
+      return (
+        <StateCard
+          icon={CalendarX}
+          title={trip.travel ? t("over.title") : t("over.event")}
+        />
+      );
   }
 }

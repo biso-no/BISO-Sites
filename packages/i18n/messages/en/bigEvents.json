@@ -11,7 +11,9 @@
     "connected": {
       "title": "You're connected!",
       "body": "Your bus, room and updates are on your trip page, and in the BISO app.",
-      "seeTrip": "See your trip"
+      "bodyEvent": "Your programme and updates are on the event page, and in the BISO app.",
+      "seeTrip": "See your trip",
+      "seeEvent": "See the event page"
     },
     "signedOut": {
       "body": "Sign in with your BI account to connect your ticket."
@@ -53,6 +55,7 @@
     "goingHome": "Going home",
     "after": "Thanks for coming!",
     "over": "This trip is over",
+    "overEvent": "This event is over",
     "busOut": "Your bus out",
     "busHome": "Your bus home",
     "departs": "Leaves {time}",
@@ -97,12 +100,13 @@
     },
     "signInFailed": "We couldn't start the BI sign-in. Try again in a moment.",
     "notOnList": {
-      "title": "You're not on the list for this event",
-      "body": "Have a ticket? Connect it to your BI account, and your trip shows up here.",
+      "title": "No ticket is connected to this account",
+      "body": "If you got an email about the event, use its link to connect your ticket. Didn't get it? We can send it again.",
       "cta": "Connect your ticket"
     },
     "over": {
-      "title": "This trip is over"
+      "title": "This trip is over",
+      "event": "This event is over"
     }
   }
 }

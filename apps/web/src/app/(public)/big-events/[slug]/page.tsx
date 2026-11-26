@@ -10,7 +10,8 @@ import { getLocale } from "@/app/actions/locale";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
 import { openInAppLink } from "@/lib/big-events/app-link";
-import { loadTrip, tripEventName } from "@/lib/big-events/trip";
+import { loadTrip, tripEventName, tripHeading } from "@/lib/big-events/trip";
+import { GetTheApp } from "./get-the-app";
 import { TripStates } from "./trip-states";
 
 interface PageProps {
@@ -61,13 +62,14 @@ export default async function BigEventTripPage({ params }: PageProps) {
       isFeatureEnabled("big_events_app_screen"),
       headers(),
     ]);
+    const appLink = openInAppLink({
+      enabled: appScreenOn,
+      slug,
+      userAgent: requestHeaders.get("user-agent"),
+    });
     body = (
       <BigEventScreen
-        appLink={openInAppLink({
-          enabled: appScreenOn,
-          slug,
-          userAgent: requestHeaders.get("user-agent"),
-        })}
+        app={appLink ? { link: appLink, stores: <GetTheApp /> } : null}
         copy={screenCopyFrom(tScreen)}
         locale={locale}
         view={trip.view}
@@ -79,7 +81,7 @@ export default async function BigEventTripPage({ params }: PageProps) {
 
   return (
     <>
-      <PageHeader title={t("title")} />
+      <PageHeader title={tripHeading(trip, t("title"))} />
       <Section tone="paper" width="prose">
         {body}
       </Section>

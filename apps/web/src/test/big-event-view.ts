@@ -60,6 +60,15 @@ export const PHASES: Record<
   going_home: { day: 4, days: 4, daysToGo: null, phase: "going_home" },
 };
 
+/** The same view for a big event without travel, such as buddy week. */
+export function noTravel(view: ParticipantView): ParticipantView {
+  return {
+    ...view,
+    buses: { home: null, out: null, published: false },
+    event: { ...view.event, name: "Buddy Week 2027", travel: false },
+  };
+}
+
 export function tripView(
   phase: keyof typeof PHASES,
   overrides: Partial<ParticipantView> = {}
@@ -132,6 +141,7 @@ export function tripView(
       placeName: "Storefjell",
       slug: "winter-games-2027",
       startsAt: "2027-01-24T12:00:00.000Z",
+      travel: true,
     },
     groups: [
       { kind: "buddy", members: ["Ingrid Berg", "Sander Lie"], name: "Fox" },

@@ -10,6 +10,7 @@ const base = {
   names: null,
   titleEn: "Hello",
   titleNo: "Hei",
+  travel: true,
   tripUrl: "https://biso.no/big-events/wg-2027",
   vars: { en: { first_name: "Kari" }, no: { first_name: "Kari" } },
 } as const;
@@ -52,5 +53,18 @@ describe("buildMessageEmail", () => {
     const one = buildMessageEmail({ ...base, locale: "en" });
     expect(one.text).toContain("See your trip:");
     expect(one.text).not.toContain("Se turen din");
+  });
+
+  it("a big event without travel links to the event page (ruling R25)", () => {
+    const { html, text } = buildMessageEmail({ ...base, travel: false });
+    expect(html).toContain('href="https://biso.no/big-events/wg-2027"');
+    expect(text).toContain(
+      "Se arrangementssiden: https://biso.no/big-events/wg-2027"
+    );
+    expect(text).toContain(
+      "See the event page: https://biso.no/big-events/wg-2027"
+    );
+    expect(text).not.toContain("Se turen din");
+    expect(text).not.toContain("See your trip");
   });
 });

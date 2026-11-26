@@ -40,6 +40,8 @@ export interface BigEventScreenCopy {
   openInApp: string;
   /** Shown only past the 7 days after the end (the admin preview's slider). */
   over: string;
+  /** `over` for a big event without travel: "This event is over" (R25). */
+  overEvent: string;
   programme: string;
   room: string;
   /** "With Ola, Ingrid and Sander". */
@@ -93,6 +95,7 @@ export function screenCopyFrom(t: ScreenTranslate): BigEventScreenCopy {
     now: t("now"),
     openInApp: t("openInApp"),
     over: t("over"),
+    overEvent: t("overEvent"),
     programme: t("programme"),
     room: t("room"),
     roommates: (names) => t("roommates", { names }),

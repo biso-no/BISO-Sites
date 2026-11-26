@@ -44,6 +44,7 @@ describe("states: signed out, not on the list, over, not found", () => {
     const html = render({
       eventName: "Winter Games 2027",
       state: "signed_out",
+      travel: true,
     });
     expect(html).toContain('data-sign-in="bi"');
     expect(html).toContain('data-return-to="/big-events/winter-games-2027"');
@@ -53,16 +54,21 @@ describe("states: signed out, not on the list, over, not found", () => {
   });
 
   it("signed in without BI: asked to sign in with BI", () => {
-    const html = render({ eventName: "Winter Games 2027", state: "needs_bi" });
+    const html = render({
+      eventName: "Winter Games 2027",
+      state: "needs_bi",
+      travel: true,
+    });
     expect(html).toContain('data-sign-in="bi"');
     expect(html).toContain('data-return-to="/big-events/winter-games-2027"');
     expect(html).toContain("bigEvents.trip.needsBi.body");
   });
 
-  it("not on the list: says so, and links to connecting a ticket", () => {
+  it("not on the list: no ticket connected, and a link to connecting one", () => {
     const html = render({
       eventName: "Winter Games 2027",
       state: "not_on_list",
+      travel: true,
     });
     expect(html).toContain("bigEvents.trip.notOnList.title");
     expect(html).toContain("bigEvents.trip.notOnList.body");
@@ -72,9 +78,50 @@ describe("states: signed out, not on the list, over, not found", () => {
   });
 
   it("over: says the trip is over, and offers nothing else", () => {
-    const html = render({ eventName: "Winter Games 2027", state: "over" });
+    const html = render({
+      eventName: "Winter Games 2027",
+      state: "over",
+      travel: true,
+    });
     expect(html).toContain("bigEvents.trip.over.title");
     expect(html).not.toContain("/connect/help");
     expect(html).not.toContain("data-sign-in");
+  });
+
+  it("over without travel: says the event is over (R25)", () => {
+    const html = render({
+      eventName: "Buddy Week 2027",
+      state: "over",
+      travel: false,
+    });
+    expect(html).toContain("bigEvents.trip.over.event");
+    expect(html).not.toContain("bigEvents.trip.over.title");
+  });
+});
+
+describe("the not-on-the-list words (ruling R22)", () => {
+  // Message emails mostly reach people who haven't connected their ticket
+  // yet: the page must not tell them they aren't on the list.
+  it("say no ticket is connected, and how to connect one", async () => {
+    const { loadMessages } = await import("@repo/i18n/messages");
+    const notOnList = async (locale: "en" | "no") =>
+      (
+        (await loadMessages(locale)) as unknown as {
+          bigEvents: {
+            trip: { notOnList: { body: string; cta: string; title: string } };
+          };
+        }
+      ).bigEvents.trip.notOnList;
+
+    expect(await notOnList("en")).toEqual({
+      body: "If you got an email about the event, use its link to connect your ticket. Didn't get it? We can send it again.",
+      cta: "Connect your ticket",
+      title: "No ticket is connected to this account",
+    });
+    expect(await notOnList("no")).toEqual({
+      body: "Har du fått en e-post om arrangementet, kan du bruke lenken i den til å koble til billetten. Fikk du den ikke, kan vi sende den på nytt.",
+      cta: "Koble til billetten din",
+      title: "Ingen billett er koblet til denne kontoen",
+    });
   });
 });

@@ -37,6 +37,7 @@ test("a connected ticket links to the trip page, and not into the app yet", () =
     eventName: "Winter Games 2027",
     slug: "winter-games-2027",
     state: "connected",
+    travel: true,
   });
   expect(html).toContain("bigEvents.connect.connected.title");
   expect(html).toContain("bigEvents.connect.connected.body");
@@ -45,6 +46,42 @@ test("a connected ticket links to the trip page, and not into the app yet", () =
   // Ruling R32 (Stage 1): no "Open in the app" on this page.
   expect(html).not.toContain("/app/big-events/");
   expect(html).not.toContain("biso://");
+});
+
+test("without travel, the connected ticket links to the event page (R25)", () => {
+  const html = render({
+    eventName: "Buddy Week 2027",
+    slug: "buddy-week-2027",
+    state: "connected",
+    travel: false,
+  });
+  expect(html).toContain('href="/big-events/buddy-week-2027"');
+  expect(html).toContain("bigEvents.connect.connected.seeEvent");
+  expect(html).toContain("bigEvents.connect.connected.bodyEvent");
+  expect(html).not.toContain("bigEvents.connect.connected.seeTrip");
+  expect(html).not.toContain("bigEvents.connect.connected.body<");
+});
+
+test("the event-page words are plain, in both languages (R25)", async () => {
+  const { loadMessages } = await import("@repo/i18n/messages");
+  const connected = async (locale: "en" | "no") =>
+    (
+      (await loadMessages(locale)) as unknown as {
+        bigEvents: {
+          connect: { connected: { bodyEvent: string; seeEvent: string } };
+        };
+      }
+    ).bigEvents.connect.connected;
+  expect(await connected("en")).toMatchObject({
+    bodyEvent:
+      "Your programme and updates are on the event page, and in the BISO app.",
+    seeEvent: "See the event page",
+  });
+  expect(await connected("no")).toMatchObject({
+    bodyEvent:
+      "Programmet og oppdateringene dine finner du på arrangementssiden, og i BISO-appen.",
+    seeEvent: "Se arrangementssiden",
+  });
 });
 
 test("the connected copy names the trip page and the app", async () => {

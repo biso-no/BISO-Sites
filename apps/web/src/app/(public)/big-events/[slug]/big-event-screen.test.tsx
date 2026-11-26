@@ -3,19 +3,19 @@ import type { ParticipantView } from "@repo/shared/big-events/view/types";
 import { BigEventScreen } from "@repo/ui/components/big-event-screen/big-event-screen";
 import { screenCopyFrom } from "@repo/ui/components/big-event-screen/copy";
 import { createTranslator, type Messages } from "next-intl";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { tripView } from "@/test/big-event-view";
+import { noTravel, tripView } from "@/test/big-event-view";
 
 type Locale = "no" | "en";
 
 async function render(
   view: ParticipantView,
   {
-    appLink = null,
+    app = null,
     locale = "en",
-  }: { appLink?: string | null; locale?: Locale } = {}
+  }: { app?: { link: string; stores: ReactNode } | null; locale?: Locale } = {}
 ): Promise<string> {
   // The app's own message type (no AppConfig), as `getTranslations` sees it.
   const messages: Messages = await loadMessages(locale);
@@ -26,7 +26,7 @@ async function render(
   });
   return renderToStaticMarkup(
     createElement(BigEventScreen, {
-      appLink,
+      app,
       copy: screenCopyFrom(t),
       locale,
       view,
@@ -65,8 +65,9 @@ describe("renders my bus, room and programme for each phase", () => {
     expect(html).toContain("Kari Nordmann");
     expect(html).toContain('href="tel:+4790000000"');
 
-    // The room before check-in: no number yet, roommates by name.
-    expect(html).toContain("4-person room");
+    // The room before check-in: no number yet, roommates by name, and
+    // never the room's own name (ruling R24).
+    expect(html).not.toContain("4-person room");
     expect(html).toContain("Ingrid Berg, Ola Hansen and Sander Lie");
     expect(html).toContain("Room number at check-in");
 
@@ -204,18 +205,81 @@ describe("renders my bus, room and programme for each phase", () => {
   });
 });
 
-describe("open in the app", () => {
-  it("shows the link it is given", async () => {
-    const html = await render(tripView("before"), {
-      appLink: "biso://big-event?slug=winter-games-2027",
+describe("the room card (ruling R24)", () => {
+  // Imported rooms are named after the person who bought them.
+  const BUYER = "Per Kjøpersen";
+
+  it("is headed 'Your room', with the number when set, never the room's name", async () => {
+    const before = await render(
+      tripView("before", {
+        room: { name: BUYER, number: null, roommates: ["Ingrid Berg"] },
+      })
+    );
+    expect(before).toContain("Your room");
+    expect(before).toContain("Room number at check-in");
+    expect(before).toContain("With Ingrid Berg");
+    expect(before).not.toContain(BUYER);
+
+    const during = await render(
+      tripView("during", {
+        room: { name: BUYER, number: "214", roommates: ["Ingrid Berg"] },
+      })
+    );
+    expect(during).toContain("Your room");
+    expect(during).toContain("Room 214");
+    expect(during).not.toContain(BUYER);
+  });
+
+  it("in Norwegian too", async () => {
+    const html = await render(
+      tripView("during", {
+        room: { name: BUYER, number: "214", roommates: [] },
+      }),
+      { locale: "no" }
+    );
+    expect(html).toContain("Rommet ditt");
+    expect(html).toContain("Rom 214");
+    expect(html).not.toContain(BUYER);
+  });
+});
+
+describe("after the week that follows the end (the admin preview's slider)", () => {
+  const hidden = {
+    phase: { day: null, days: 4, daysToGo: null, phase: "hidden" as const },
+  };
+
+  it("says the trip is over, or the event without travel (R25)", async () => {
+    expect(await render(tripView("after", hidden))).toContain(
+      "This trip is over"
+    );
+    const event = await render(noTravel(tripView("after", hidden)));
+    expect(event).toContain("This event is over");
+    expect(event).not.toContain("This trip is over");
+    const norsk = await render(noTravel(tripView("after", hidden)), {
+      locale: "no",
     });
-    expect(html).toContain('href="biso://big-event?slug=winter-games-2027"');
+    expect(norsk).toContain("Arrangementet er over");
+  });
+});
+
+describe("open in the app", () => {
+  const LINK = "biso://big-event?slug=winter-games-2027";
+  const stores = createElement("p", { "data-stores": "" }, "Store buttons");
+
+  it("shows the link and, under it, the store buttons it is given (R26)", async () => {
+    const html = await render(tripView("before"), {
+      app: { link: LINK, stores },
+    });
+    expect(html).toContain(`href="${LINK}"`);
     expect(html).toContain("Open in the app");
+    expect(html).toContain("data-stores");
+    expect(inOrder(html, "Open in the app", "Store buttons")).toBe(true);
   });
 
   it("shows nothing without one", async () => {
     const html = await render(tripView("before"));
     expect(html).not.toContain("biso://");
     expect(html).not.toContain("Open in the app");
+    expect(html).not.toContain("data-stores");
   });
 });

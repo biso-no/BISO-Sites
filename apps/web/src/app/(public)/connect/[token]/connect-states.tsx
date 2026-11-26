@@ -88,17 +88,22 @@ function ConfirmState({ token, view }: { token: string; view: ConfirmView }) {
 
 /**
  * Links to the trip page, which shows the bus, room and updates on the web
- * (Stage 4 C10). Still no "Open in the app" (ruling R32): released apps
- * ignore `/app/` paths they don't know. The store buttons get the student
- * the app that will show the event.
+ * (Stage 4 C10); "the event page" in neutral words when the big event has
+ * no travel (ruling R25). Still no "Open in the app" (ruling R32): released
+ * apps ignore `/app/` paths they don't know. The store buttons get the
+ * student the app that will show the event.
  */
-function ConnectedState({ slug }: { slug: string }) {
+function ConnectedState({ slug, travel }: { slug: string; travel: boolean }) {
   const t = useTranslations("bigEvents.connect.connected");
   const tApp = useTranslations("common.footer.app");
   return (
-    <StateCard body={t("body")} icon={CircleCheck} title={t("title")}>
+    <StateCard
+      body={travel ? t("body") : t("bodyEvent")}
+      icon={CircleCheck}
+      title={t("title")}
+    >
       <Link className={statusPanelPrimaryAction} href={tripPath(slug)}>
-        {t("seeTrip")}
+        {travel ? t("seeTrip") : t("seeEvent")}
       </Link>
       <p className="type-label basis-full text-ink">{tApp("heading")}</p>
       <div className="flex basis-full flex-wrap gap-2.5">
@@ -149,7 +154,7 @@ export function ConnectStates({
     case "confirm":
       return <ConfirmState token={token} view={view} />;
     case "connected":
-      return <ConnectedState slug={view.slug} />;
+      return <ConnectedState slug={view.slug} travel={view.travel} />;
     case "signed_out":
       return (
         <NeedsBiSignInState

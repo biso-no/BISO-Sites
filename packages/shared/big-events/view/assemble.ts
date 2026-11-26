@@ -34,6 +34,10 @@ export function present(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
+/** Travel is on only when switched on; not set means off. */
+export const hasTravel = (event: BigEventRow): boolean =>
+  event.travel_enabled === true;
+
 export function eventView(
   event: BigEventRow,
   locale: Locale
@@ -46,6 +50,7 @@ export function eventView(
     placeName: present(event.place_name),
     slug: event.slug,
     startsAt: event.starts_at,
+    travel: hasTravel(event),
   };
 }
 

@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TripView } from "@/lib/big-events/trip";
-import { tripView } from "@/test/big-event-view";
+import { noTravel, tripView } from "@/test/big-event-view";
 
 const NOT_FOUND = "NEXT_NOT_FOUND";
 const IPHONE =
@@ -88,8 +88,12 @@ describe("the trip page", () => {
     const html = await renderPage({
       eventName: "Winter Games 2027",
       state: "not_on_list",
+      travel: true,
     });
-    expect(html).toContain("not on the list for this event");
+    // Ruling R22: most people here have a ticket they haven't connected.
+    expect(html).toContain("No ticket is connected to this account");
+    expect(html).toContain("use its link to connect your ticket");
+    expect(html).not.toContain("not on the list");
     expect(html).toContain('href="/connect/help"');
     expect(html).not.toContain("Your bus out");
   });
@@ -98,6 +102,7 @@ describe("the trip page", () => {
     loadTrip.mockResolvedValue({
       eventName: "Winter Games 2027",
       state: "signed_out",
+      travel: true,
     });
     const named = await generateMetadata({ params });
     expect(named.robots).toEqual({ follow: false, index: false });
@@ -110,9 +115,54 @@ describe("the trip page", () => {
   });
 });
 
+/** The page's one `<h1>`, from the page header. */
+const H1 = /<h1[^>]*>(.*?)<\/h1>/s;
+
+function heading(html: string): string {
+  return html.match(H1)?.[1] ?? "";
+}
+
+describe("a big event without travel uses neutral words (R25)", () => {
+  it("is titled by the event's name, not 'Your trip'", async () => {
+    const html = await renderPage({
+      state: "ok",
+      view: noTravel(tripView("before")),
+    });
+    expect(heading(html)).toContain("Buddy Week 2027");
+    expect(html).not.toContain("Your trip");
+
+    const withTravel = await renderPage({
+      state: "ok",
+      view: tripView("before"),
+    });
+    expect(heading(withTravel)).toContain("Your trip");
+  });
+
+  it("says the event is over, not the trip", async () => {
+    const html = await renderPage({
+      eventName: "Buddy Week 2027",
+      state: "over",
+      travel: false,
+    });
+    expect(heading(html)).toContain("Buddy Week 2027");
+    expect(html).toContain("This event is over");
+    expect(html).not.toContain("This trip is over");
+    expect(html).not.toContain("Your trip");
+
+    const trip = await renderPage({
+      eventName: "Winter Games 2027",
+      state: "over",
+      travel: true,
+    });
+    expect(trip).toContain("This trip is over");
+  });
+});
+
 describe("open in the app only with the switch on a phone", () => {
   const ok: TripView = { state: "ok", view: tripView("during") };
   const APP_LINK = 'href="biso://big-event?slug=winter-games-2027"';
+  const STORE_IOS = 'data-store-platform="ios"';
+  const STORE_ANDROID = 'data-store-platform="android"';
 
   it("on a phone with the switch on", async () => {
     isFeatureEnabled.mockResolvedValue(true);
@@ -120,16 +170,25 @@ describe("open in the app only with the switch on a phone", () => {
     expect(isFeatureEnabled).toHaveBeenCalledWith("big_events_app_screen");
     expect(html).toContain(APP_LINK);
     expect(html).toContain("Open in the app");
+    // Ruling R26: a phone without the app gets the stores, not a dead link.
+    expect(html).toContain("Get the BISO app");
+    expect(html).toContain(STORE_IOS);
+    expect(html).toContain(STORE_ANDROID);
+    expect(html.indexOf(APP_LINK)).toBeLessThan(html.indexOf(STORE_IOS));
   });
 
   it("not with the switch off", async () => {
     isFeatureEnabled.mockResolvedValue(false);
-    expect(await renderPage(ok)).not.toContain(APP_LINK);
+    const html = await renderPage(ok);
+    expect(html).not.toContain(APP_LINK);
+    expect(html).not.toContain(STORE_IOS);
   });
 
   it("not on a computer", async () => {
     isFeatureEnabled.mockResolvedValue(true);
     userAgent.value = MAC;
-    expect(await renderPage(ok)).not.toContain(APP_LINK);
+    const html = await renderPage(ok);
+    expect(html).not.toContain(APP_LINK);
+    expect(html).not.toContain(STORE_IOS);
   });
 });

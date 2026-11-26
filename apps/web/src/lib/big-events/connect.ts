@@ -30,7 +30,7 @@ export type ConnectView =
       eventName: string;
       holderName: string;
     }
-  | { state: "connected"; eventName: string; slug: string }
+  | { state: "connected"; eventName: string; slug: string; travel: boolean }
   | { state: "linked_to_other" }
   | { state: "account_has_ticket"; eventName: string };
 
@@ -157,7 +157,12 @@ export async function readConnectContext(
   if (participant.user_id === user.$id) {
     return {
       target: null,
-      view: { eventName, slug: event.slug, state: "connected" },
+      view: {
+        eventName,
+        slug: event.slug,
+        state: "connected",
+        travel: event.travel_enabled === true,
+      },
     };
   }
   if (!profile?.student_id?.trim()) {

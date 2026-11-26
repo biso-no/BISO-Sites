@@ -7,6 +7,12 @@ import { cache } from "react";
 import { getLocale } from "@/app/actions/locale";
 import { getLoggedInUser } from "@/lib/actions/user";
 
+/** The big event behind a state: `travel` picks "trip" or neutral words (R25). */
+interface Named {
+  eventName: string;
+  travel: boolean;
+}
+
 /**
  * The signed-in trip page, `/big-events/<slug>` (Stage 4 C9, spec D12).
  * The big-event tables are service-only, so the view is read with the admin
@@ -15,10 +21,10 @@ import { getLoggedInUser } from "@/lib/actions/user";
  */
 export type TripView =
   | { state: "not_found" }
-  | { state: "signed_out"; eventName: string }
-  | { state: "needs_bi"; eventName: string }
-  | { state: "not_on_list"; eventName: string }
-  | { state: "over"; eventName: string }
+  | ({ state: "signed_out" } & Named)
+  | ({ state: "needs_bi" } & Named)
+  | ({ state: "not_on_list" } & Named)
+  | ({ state: "over" } & Named)
   | { state: "ok"; view: ParticipantView };
 
 /** What the page shows instead of the screen (a 404 aside). */
@@ -58,27 +64,48 @@ export async function readTrip(slug: string, now?: Date): Promise<TripView> {
     case "not_found":
       return { state: "not_found" };
     case "over":
-      return { eventName: result.eventName, state: "over" };
+      return {
+        eventName: result.eventName,
+        state: "over",
+        travel: result.travel,
+      };
     default:
       break;
   }
-  const { eventName } = result;
+  const { eventName, travel } = result;
   if (!session) {
-    return { eventName, state: "signed_out" };
+    return { eventName, state: "signed_out", travel };
   }
   if (!session.profile?.student_id?.trim()) {
-    return { eventName, state: "needs_bi" };
+    return { eventName, state: "needs_bi", travel };
   }
-  return { eventName, state: "not_on_list" };
+  return { eventName, state: "not_on_list", travel };
 }
 
 /** One read per request: the page and its metadata both ask. */
 export const loadTrip = cache((slug: string) => readTrip(slug));
 
+/** The event's name and whether it has travel, when the page knows them. */
+function tripEvent(trip: TripView): { name: string; travel: boolean } | null {
+  if (trip.state === "ok") {
+    return { name: trip.view.event.name, travel: trip.view.event.travel };
+  }
+  return "eventName" in trip
+    ? { name: trip.eventName, travel: trip.travel }
+    : null;
+}
+
 /** The event's name for the page title, when the page knows it. */
 export function tripEventName(trip: TripView): string | null {
-  if (trip.state === "ok") {
-    return trip.view.event.name;
-  }
-  return "eventName" in trip ? trip.eventName : null;
+  return tripEvent(trip)?.name ?? null;
+}
+
+/**
+ * The page's heading: "Your trip" (`tripTitle`) for a big event with
+ * travel, else the event's own name, so a buddy week isn't called a trip
+ * (ruling R25).
+ */
+export function tripHeading(trip: TripView, tripTitle: string): string {
+  const event = tripEvent(trip);
+  return event && !event.travel ? event.name : tripTitle;
 }

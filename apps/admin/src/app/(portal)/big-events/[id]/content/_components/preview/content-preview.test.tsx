@@ -74,6 +74,7 @@ function viewAt(
       placeName: "Hafjell",
       slug: "winter-games-2027",
       startsAt: trip.startsAt,
+      travel: true,
     },
     groups: [],
     info: [],

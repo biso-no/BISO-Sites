@@ -35,6 +35,11 @@ export interface ParticipantView {
     startsAt: string;
     endsAt: string;
     heroImageUrl: string | null;
+    /**
+     * Whether the big event has travel (`travel_enabled`). Without it the
+     * screens use neutral words, "event" rather than "trip" (ruling R25).
+     */
+    travel: boolean;
   };
   /** Members are listed only for buddy groups (C5). */
   groups: {

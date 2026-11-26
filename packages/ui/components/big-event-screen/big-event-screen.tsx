@@ -1,5 +1,6 @@
 import type { ParticipantView } from "@repo/shared/big-events/view/types";
 import { Smartphone } from "lucide-react";
+import type { ReactNode } from "react";
 import {
   BusCard,
   ChecklistCard,
@@ -23,8 +24,12 @@ import {
 export type { BigEventScreenCopy } from "./copy";
 
 export interface BigEventScreenProps {
-  /** "Open in the app", shown only when given (the web decides, C10). */
-  appLink?: string | null;
+  /**
+   * "Open in the app" with the store buttons under it, shown only when given
+   * (the web decides, C10). The stores come with the link, so a phone
+   * without the app still has a way forward (ruling R26).
+   */
+  app?: { link: string; stores: ReactNode } | null;
   copy: BigEventScreenCopy;
   locale: ScreenLocale;
   view: ParticipantView;
@@ -167,7 +172,7 @@ function PhaseBody(props: PhaseProps) {
  * `loadMyView` / `loadParticipantView`, the words from `copy`.
  */
 export function BigEventScreen({
-  appLink = null,
+  app = null,
   copy,
   locale,
   view,
@@ -177,11 +182,14 @@ export function BigEventScreen({
   return (
     <div className="flex flex-col gap-3 text-ink" data-phase={view.phase.phase}>
       <Hero ctx={ctx} view={view} />
-      {appLink ? (
-        <a className={primaryLink} href={appLink}>
-          <Smartphone aria-hidden="true" className="size-4" />
-          {copy.openInApp}
-        </a>
+      {app ? (
+        <>
+          <a className={primaryLink} href={app.link}>
+            <Smartphone aria-hidden="true" className="size-4" />
+            {copy.openInApp}
+          </a>
+          {app.stores}
+        </>
       ) : null}
       <PhaseBody ctx={ctx} pinned={pinned} rest={rest} view={view} />
     </div>

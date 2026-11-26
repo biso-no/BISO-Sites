@@ -23,6 +23,7 @@ import {
   busView,
   contentViews,
   eventView,
+  hasTravel,
   present,
   updateView,
 } from "./assemble";
@@ -46,11 +47,12 @@ export interface PreviewParticipant {
   kind: "bus";
 }
 
+/** `travel` picks the words when there is no view (ruling R25). */
 export type MyViewResult =
   | { status: "ok"; view: ParticipantView }
   | { status: "not_found" }
-  | { status: "not_participant"; eventName: string }
-  | { status: "over"; eventName: string };
+  | { status: "not_participant"; eventName: string; travel: boolean }
+  | { status: "over"; eventName: string; travel: boolean };
 
 export interface MyBigEvent {
   daysToGo: number | null;
@@ -229,6 +231,7 @@ export async function loadMyView(input: {
     return { status: "not_found" };
   }
   const eventName = pickText(event.name_no, event.name_en, locale);
+  const travel = hasTravel(event);
   const { phase } = eventPhase({
     endsAt: event.ends_at,
     homeDepartsAt: null,
@@ -236,7 +239,7 @@ export async function loadMyView(input: {
     startsAt: event.starts_at,
   });
   if (phase === "hidden") {
-    return { eventName, status: "over" };
+    return { eventName, status: "over", travel };
   }
   const { rows: people } = userId
     ? await db.listRows<BigEventParticipantRow>(DB, T.participants, [
@@ -247,7 +250,7 @@ export async function loadMyView(input: {
     : { rows: [] };
   const participant = people[0];
   if (!participant) {
-    return { eventName, status: "not_participant" };
+    return { eventName, status: "not_participant", travel };
   }
   return {
     status: "ok",

@@ -11,7 +11,9 @@
     "connected": {
       "title": "Nå er du koblet til!",
       "body": "Bussen, rommet og oppdateringene dine finner du på siden for turen din, og i BISO-appen.",
-      "seeTrip": "Se turen din"
+      "bodyEvent": "Programmet og oppdateringene dine finner du på arrangementssiden, og i BISO-appen.",
+      "seeTrip": "Se turen din",
+      "seeEvent": "Se arrangementssiden"
     },
     "signedOut": {
       "body": "Logg inn med BI-kontoen din for å koble til billetten."
@@ -53,6 +55,7 @@
     "goingHome": "På vei hjem",
     "after": "Takk for at du var med!",
     "over": "Turen er over",
+    "overEvent": "Arrangementet er over",
     "busOut": "Bussen din ut",
     "busHome": "Bussen din hjem",
     "departs": "Går {time}",
@@ -97,12 +100,13 @@
     },
     "signInFailed": "Vi fikk ikke startet BI-innloggingen. Prøv igjen om litt.",
     "notOnList": {
-      "title": "Du står ikke på listen for dette arrangementet",
-      "body": "Har du billett? Koble den til BI-kontoen din, så dukker turen opp her.",
+      "title": "Ingen billett er koblet til denne kontoen",
+      "body": "Har du fått en e-post om arrangementet, kan du bruke lenken i den til å koble til billetten. Fikk du den ikke, kan vi sende den på nytt.",
       "cta": "Koble til billetten din"
     },
     "over": {
-      "title": "Turen er over"
+      "title": "Turen er over",
+      "event": "Arrangementet er over"
     }
   }
 }

@@ -46,7 +46,7 @@ function heroLine(view: ParticipantView, ctx: ScreenContext): string | null {
     case "after":
       return ctx.copy.after;
     case "hidden":
-      return ctx.copy.over;
+      return view.event.travel ? ctx.copy.over : ctx.copy.overEvent;
     default:
       return null;
   }
@@ -140,6 +140,11 @@ export function BusCard({
   );
 }
 
+/**
+ * "Your room", with the number once it is set. Never the room's own name:
+ * imported rooms are named after the person who bought them (ruling R24).
+ * Roommates show by name (C5).
+ */
 export function RoomCard({
   ctx,
   room,
@@ -150,10 +155,9 @@ export function RoomCard({
   const { copy, locale } = ctx;
   return (
     <Card label={copy.room}>
-      <p className="type-heading-card">
-        {room.number ? copy.roomNumber(room.number) : room.name}
-      </p>
-      {room.number ? <p className={meta}>{room.name}</p> : null}
+      {room.number ? (
+        <p className="type-heading-card">{copy.roomNumber(room.number)}</p>
+      ) : null}
       {room.roommates.length > 0 ? (
         <p className={meta}>
           {copy.roommates(nameList(room.roommates, locale))}
