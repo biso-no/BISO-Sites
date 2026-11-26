@@ -14373,6 +14373,15 @@
                         "bus_notice_due_at"
                     ],
                     "orders": []
+                },
+                {
+                    "key": "user_id_idx",
+                    "type": "key",
+                    "status": "available",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "orders": []
                 }
             ]
         },

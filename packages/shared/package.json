@@ -34,6 +34,7 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/sanitize-html": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
@@ -44,6 +45,7 @@
     "meilisearch": "catalog:",
     "node-appwrite": "catalog:",
     "passkit-generator": "^3.6.0",
+    "sanitize-html": "catalog:",
     "server-only": "catalog:",
     "zod": "catalog:"
   }

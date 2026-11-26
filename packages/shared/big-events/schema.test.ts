@@ -260,4 +260,12 @@ describe("big events schema", () => {
       )
     ).toBe(true);
   });
+
+  it("indexes participants by account across big events", () => {
+    expect(
+      table("big_event_participants").indexes.some(
+        (i) => i.type === "key" && i.columns.join() === "user_id"
+      )
+    ).toBe(true);
+  });
 });
