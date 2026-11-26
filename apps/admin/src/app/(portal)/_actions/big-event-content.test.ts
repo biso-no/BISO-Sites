@@ -592,6 +592,37 @@ describe("translation (C2)", () => {
     });
   });
 
+  test("a time-only edit during a background fill keeps the machine mark", async () => {
+    const id = await saved({
+      kind: "programme",
+      lang: "no",
+      starts_at: "2027-01-24T18:00:00.000Z",
+      title: "Middag",
+    });
+    // The edit reads the row before the fill lands, and writes after it.
+    let filled = false;
+    fake.setBeforeWrite(async (write) => {
+      if (!filled && write.kind === "update" && write.rowId === id) {
+        filled = true;
+        await runBackground();
+      }
+    });
+    await saved({
+      id,
+      kind: "programme",
+      lang: "no",
+      starts_at: "2027-01-24T19:00:00.000Z",
+      title: "Middag",
+    });
+
+    expect(row(id)).toMatchObject({
+      auto_lang: "en",
+      starts_at: "2027-01-24T19:00:00.000Z",
+      title_en: "[en] Middag",
+      title_no: "Middag",
+    });
+  });
+
   test("a source changed during translation isn't overwritten", async () => {
     const id = await saved({
       kind: "checklist",
@@ -937,7 +968,6 @@ describe("preview (D8, C12)", () => {
     const choices = await listPreviewChoices("b1");
     expect(choices).toEqual({
       buses: [{ campusId: "2", id: "bus-bergen", name: "Bus 2" }],
-      capped: false,
       ok: true,
       people: [
         { id: "p-ingrid", name: "Ingrid Berg" },
@@ -1022,6 +1052,32 @@ describe("preview (D8, C12)", () => {
         "de" as "en"
       )
     ).toEqual({ error: "invalid", ok: false });
+  });
+
+  test("'Preview as' reaches every person the caller may see (R23)", async () => {
+    // A board must find any of ~800 people, not just the first 200.
+    const many = Array.from({ length: 450 }, (_, index) =>
+      person(`p-${String(index).padStart(3, "0")}`, `Per${index}`, "2")
+    );
+    fake.rows(PARTICIPANTS).push(...many);
+
+    const all = await listPreviewChoices("b1");
+    expect(all.ok && all.people).toHaveLength(453);
+    expect(all).not.toHaveProperty("capped");
+    expect(all.ok && all.people.map((entry) => entry.id)).toContain("p-449");
+
+    // A campus admin still gets their own campus only, all of it.
+    currentCtx = bergenAdmin;
+    const bergen = await listPreviewChoices("b1");
+    expect(bergen.ok && bergen.people).toHaveLength(452);
+    expect(bergen.ok && bergen.people.map((entry) => entry.id)).not.toContain(
+      "p-ola"
+    );
+    // Only ids and names reach the page.
+    expect(bergen.ok && bergen.people[0]).toEqual({
+      id: expect.any(String),
+      name: expect.any(String),
+    });
   });
 
   test("buses aren't offered when the big event has no travel", async () => {

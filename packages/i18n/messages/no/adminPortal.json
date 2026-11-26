@@ -897,7 +897,6 @@
         "someoneOnFrom": "Noen på {bus} ({campus})",
         "find": "Finn en deltaker",
         "noMatch": "Ingen med det navnet.",
-        "capped": "Bare de første {max} personene vises her.",
         "showing": "Viser: {name}",
         "when": "Når",
         "presets": {

@@ -897,7 +897,6 @@
         "someoneOnFrom": "Someone on {bus} ({campus})",
         "find": "Find a participant",
         "noMatch": "No one by that name.",
-        "capped": "Only the first {max} people are listed here.",
         "showing": "Showing: {name}",
         "when": "When",
         "presets": {

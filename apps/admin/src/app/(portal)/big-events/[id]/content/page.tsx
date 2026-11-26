@@ -55,11 +55,7 @@ export default async function BigEventContentPage({
       />
       <ContentPreview
         bigEventId={event.$id}
-        choices={{
-          buses: choices.buses,
-          capped: choices.capped,
-          people: choices.people,
-        }}
+        choices={{ buses: choices.buses, people: choices.people }}
         contentVersion={contentVersion({ checklist, items: content.items })}
         // The screen's own words in both languages (ruling R3).
         screenMessages={{

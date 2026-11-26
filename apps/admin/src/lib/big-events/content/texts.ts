@@ -213,12 +213,16 @@ export function planContentSave(
     changed[language] || stored === null
       ? textColumns(texts[language], language, fields)
       : {};
+  // The mark likewise: rewriting the value read could undo a background
+  // fill that landed after the read, marking machine text as hand-written.
+  const mark =
+    stored === null || auto !== storedAuto ? { auto_lang: auto } : {};
   return {
     columns: {
       ...write(lang),
       ...write(other),
       ...kindValues,
-      auto_lang: auto,
+      ...mark,
     },
     fill: pickFill(texts, changed, auto, [other, lang], fields),
   };

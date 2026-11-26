@@ -111,7 +111,6 @@ const props = {
       { campusId: "1", id: "bus-2", name: "Bus 2" },
       { campusId: "1", id: "bus-10", name: "Bus 10" },
     ],
-    capped: false,
     people: [
       { id: "p-kari", name: "Kari Berg" },
       { id: "p-ola", name: "Ola Nordmann" },

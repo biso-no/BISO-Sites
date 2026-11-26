@@ -16,6 +16,7 @@ import {
   participantCampusFilter,
 } from "@/lib/big-events/access";
 import type { AdminDb, GrantedAccess } from "@/lib/big-events/action-helpers";
+import { listAllRows } from "@/lib/big-events/list-rows";
 import { participantName } from "@/lib/big-events/participant-list";
 
 /**
@@ -25,8 +26,6 @@ import { participantName } from "@/lib/big-events/participant-list";
 
 const DATABASE_ID = "app";
 const T = BIG_EVENT_TABLES;
-/** "Preview as" lists at most this many people; the search covers them. */
-const PREVIEW_PEOPLE_MAX = 200;
 const BUSES_MAX = 100;
 const NAMES = new Intl.Collator("nb", { numeric: true });
 
@@ -39,8 +38,7 @@ export interface PreviewChoice {
 export interface PreviewChoices {
   /** With the campus, so buses of the same name can be told apart. */
   buses: (PreviewChoice & { campusId: string | null })[];
-  /** More people than `PREVIEW_PEOPLE_MAX` could be seen. */
-  capped: boolean;
+  /** Everyone the caller may see; the picker searches them by name. */
   people: PreviewChoice[];
 }
 
@@ -62,8 +60,10 @@ const byName = (a: PreviewChoice, b: PreviewChoice) =>
   NAMES.compare(a.name, b.name) || a.id.localeCompare(b.id);
 
 /**
- * The people (the first 200 the caller may see) and, when the big event has
- * travel, the buses the caller may see, by name.
+ * Every person the caller may see, paged so a board reaches all of them
+ * (ruling R23: about 800 ids and names is small), and, when the big event
+ * has travel, the buses the caller may see, by name. Only the id, name and
+ * campus are read.
  */
 export async function loadPreviewChoices(
   db: AdminDb,
@@ -72,11 +72,10 @@ export async function loadPreviewChoices(
 ): Promise<PreviewChoices> {
   const byEvent = Query.equal("big_event_id", [event.$id]);
   const [people, buses] = await Promise.all([
-    db.listRows<BigEventParticipantRow>(DATABASE_ID, T.participants, [
+    listAllRows<BigEventParticipantRow>(db, T.participants, [
       byEvent,
       ...participantCampusFilter(access),
       Query.select(["$id", "campus_id", "first_name", "last_name"]),
-      Query.limit(PREVIEW_PEOPLE_MAX),
     ]),
     event.travel_enabled === true
       ? db.listRows<BigEventGroupRow>(DATABASE_ID, T.groups, [
@@ -92,8 +91,7 @@ export async function loadPreviewChoices(
       .filter((bus) => canSeeGroup(access, bus))
       .map((bus) => ({ campusId: bus.campus_id, id: bus.$id, name: bus.name }))
       .sort(byName),
-    capped: people.total > PREVIEW_PEOPLE_MAX,
-    people: people.rows
+    people: people
       .filter((row) => canSeeParticipant(access, row))
       .map((row) => ({ id: row.$id, name: participantName(row) }))
       .sort(byName),

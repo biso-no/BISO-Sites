@@ -53,10 +53,30 @@ describe("planContentSave", () => {
     );
     expect(result?.fill).toBeNull();
     expect(result?.columns).toMatchObject({
-      auto_lang: "en",
       starts_at: "2027-01-24T19:00:00.000Z",
     });
     expect(result?.columns).not.toHaveProperty("title_en");
+    // The mark is left as stored: a fill may land between read and write.
+    expect(result?.columns).not.toHaveProperty("auto_lang");
+  });
+
+  test("auto_lang is written only on create or when it changes", () => {
+    // Read before a background fill marked English as machine-written.
+    const unmarked = plan(
+      { ...dinner, starts_at: "2027-01-24T19:00:00.000Z" },
+      stored({ place_no: "Hotellet", title_no: "Middag" })
+    );
+    expect(unmarked?.columns).not.toHaveProperty("auto_lang");
+
+    // A hand edit of the machine language clears it.
+    const cleared = plan(
+      { ...dinner, lang: "en", place: "The hotel", title: "Supper" },
+      machineFilled
+    );
+    expect(cleared?.columns).toMatchObject({
+      auto_lang: null,
+      title_en: "Supper",
+    });
   });
 
   test("the other language sent unchanged is no hand edit", () => {
@@ -68,7 +88,7 @@ describe("planContentSave", () => {
       },
       machineFilled
     );
-    expect(result?.columns.auto_lang).toBe("en");
+    expect(result?.columns).not.toHaveProperty("auto_lang");
     expect(result?.fill).toMatchObject({
       from: "no",
       source: { note: "", place: "Hotellet", title: "Middag i salen" },
@@ -89,10 +109,8 @@ describe("planContentSave", () => {
       },
       machineFilled
     );
-    expect(result?.columns).toMatchObject({
-      auto_lang: "en",
-      title_no: "Middag i salen",
-    });
+    expect(result?.columns).toMatchObject({ title_no: "Middag i salen" });
+    expect(result?.columns).not.toHaveProperty("auto_lang");
     expect(result?.fill).toMatchObject({ from: "no", to: "en" });
   });
 
@@ -101,7 +119,7 @@ describe("planContentSave", () => {
       { ...dinner, lang: "en", place: "The hotel", title: "Dinner" },
       machineFilled
     );
-    expect(result?.columns.auto_lang).toBe("en");
+    expect(result?.columns).not.toHaveProperty("auto_lang");
     expect(result?.fill).toBeNull();
   });
 
@@ -166,7 +184,7 @@ describe("planContentSave", () => {
         title_no: "Info",
       })
     );
-    expect(result?.columns.auto_lang).toBe("en");
+    expect(result?.columns).not.toHaveProperty("auto_lang");
     expect(result?.columns).not.toHaveProperty("body_en");
     expect(result?.fill).toBeNull();
   });

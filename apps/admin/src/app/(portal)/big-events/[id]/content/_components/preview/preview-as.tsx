@@ -132,11 +132,6 @@ export function PreviewAsPicker({
               ))}
             </ul>
           )}
-          {choices.capped && (
-            <p className="text-xs" style={{ color: STUDIO.ink4 }}>
-              {t("capped", { max: choices.people.length })}
-            </p>
-          )}
         </div>
       )}
       {showing && (
