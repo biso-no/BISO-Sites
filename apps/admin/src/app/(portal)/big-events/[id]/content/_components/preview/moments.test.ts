@@ -57,6 +57,35 @@ describe("presetMoments", () => {
     ).toBe("during");
   });
 
+  test("during never lands on the day the bus goes home", () => {
+    // Saturday 6 March 08:00 to Sunday 7 March 18:00 in Oslo; the bus home
+    // leaves at 14:00 on Sunday, so all of Sunday is going home.
+    const weekend = {
+      endsAt: "2027-03-07T17:00:00.000Z",
+      startsAt: "2027-03-06T07:00:00.000Z",
+    };
+    const home = "2027-03-07T13:00:00.000Z";
+    const moments = presetMoments(weekend, home);
+    const phase = (at: number | null) =>
+      eventPhase({ ...weekend, homeDepartsAt: home, now: new Date(at ?? 0) })
+        .phase;
+    expect(iso(moments.during)).toBe("2027-03-06T09:00:00.000Z");
+    expect(phase(moments.during)).toBe("during");
+    expect(phase(moments.going_home)).toBe("going_home");
+    // Never both pressed at once.
+    expect(moments.during).not.toBe(moments.going_home);
+  });
+
+  test("a one-day trip with the bus home that day has no during", () => {
+    const day = {
+      endsAt: "2027-03-01T20:00:00.000Z",
+      startsAt: "2027-03-01T08:00:00.000Z",
+    };
+    const moments = presetMoments(day, "2027-03-01T17:00:00.000Z");
+    expect(moments.during).toBeNull();
+    expect(moments.going_home).not.toBeNull();
+  });
+
   test("a bus leaving just after midnight stays on its own day", () => {
     // 01:00 in Oslo: two hours earlier is the day before.
     const early = "2027-01-27T00:00:00.000Z";
@@ -72,6 +101,19 @@ describe("previewRange", () => {
     expect(iso(range.min)).toBe("2027-01-10T07:00:00.000Z");
     expect(iso(range.max)).toBe("2027-02-03T17:00:00.000Z");
     expect(range.steps).toBe(24 * 24 + 10);
+  });
+
+  test("the last step is the last day shown, never past it", () => {
+    // An end on the half hour leaves a part hour at the far end.
+    const halfPast = { ...trip, endsAt: "2027-01-27T17:30:00.000Z" };
+    const range = previewRange(halfPast);
+    const last = atStep(range, range.steps);
+    expect(last).toBe(range.max);
+    expect(iso(last)).toBe("2027-02-03T17:30:00.000Z");
+    expect(
+      eventPhase({ ...halfPast, homeDepartsAt: null, now: new Date(last) })
+        .phase
+    ).toBe("after");
   });
 
   test("steps are whole hours and stay inside the range", () => {

@@ -900,7 +900,6 @@
         "capped": "Only the first {max} people are listed here.",
         "showing": "Showing: {name}",
         "when": "When",
-        "slider": "Date and time",
         "presets": {
           "before": "Before",
           "during": "During",

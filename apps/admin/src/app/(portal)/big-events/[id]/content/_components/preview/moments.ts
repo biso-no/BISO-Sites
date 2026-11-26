@@ -60,23 +60,36 @@ export function stepAt(range: PreviewRange, at: number): number {
   return Math.min(Math.max(step, 0), range.steps);
 }
 
+/** The moment of a slider step; the last one is `max`, never past it. */
 export function atStep(range: PreviewRange, step: number): number {
-  return range.min + step * HOUR;
+  return Math.min(range.min + step * HOUR, range.max);
 }
 
-/** The second Oslo day at 12:00, or two hours in for a one-day event; always inside the trip. */
-function duringMoment(trip: TripTimes): number {
+/**
+ * The second Oslo day at 12:00, or two hours in for a one-day event; always
+ * inside the trip. The day the bus home leaves is going home for that bus
+ * (C4), so then two hours in on the first day, or none when the trip has no
+ * earlier day.
+ */
+function duringMoment(
+  trip: TripTimes,
+  homeDepartsAt: string | null
+): number | null {
   const start = Date.parse(trip.startsAt);
   const end = Date.parse(trip.endsAt);
+  const inside = (at: number) => at >= start && at <= end;
   const startDay = osloDay(start);
   const days = osloDaysBetween(startDay, osloDay(end)) + 1;
-  const moment =
-    days > 1
-      ? osloAt(addDays(startDay, 1), "12:00")
-      : start + ONE_DAY_EVENT_HOURS * HOUR;
-  return moment >= start && moment <= end
-    ? moment
+  const early = start + ONE_DAY_EVENT_HOURS * HOUR;
+  const preferred = days > 1 ? osloAt(addDays(startDay, 1), "12:00") : early;
+  const moment = inside(preferred)
+    ? preferred
     : start + Math.floor((end - start) / 2);
+  const homeDay = homeDepartsAt ? osloDay(Date.parse(homeDepartsAt)) : null;
+  if (osloDay(moment) !== homeDay) {
+    return moment;
+  }
+  return inside(early) && osloDay(early) !== homeDay ? early : null;
 }
 
 /** Two hours before the bus home leaves, but never before that Oslo day. */
@@ -89,8 +102,9 @@ function goingHomeMoment(homeDepartsAt: string): number {
 
 /**
  * Where each button jumps: 3 days before the start at 12:00, the second
- * day at 12:00, two hours before the bus home (none without one) and the
- * day after the end.
+ * day at 12:00 (never on the day the bus goes home), two hours before the
+ * bus home (none without one) and the day after the end. Null disables the
+ * button.
  */
 export function presetMoments(
   trip: TripTimes,
@@ -100,7 +114,7 @@ export function presetMoments(
   return {
     after: Date.parse(trip.endsAt) + DAY,
     before: osloAt(addDays(startDay, -BEFORE_DAYS), "12:00"),
-    during: duringMoment(trip),
+    during: duringMoment(trip, homeDepartsAt),
     going_home: homeDepartsAt ? goingHomeMoment(homeDepartsAt) : null,
   };
 }

@@ -137,6 +137,25 @@ function phaseShown(container: TestElement): string | null {
   return screen?.getAttribute("data-phase") ?? null;
 }
 
+/** The slider, named by its visible label "When" (no aria-label of its own). */
+function sliderIn(container: TestElement): TestElement {
+  const [slider] = findElements(
+    container,
+    (element) => element.tagName === "INPUT" && element.type === "range"
+  );
+  if (!(slider && !slider.hasAttribute("aria-label"))) {
+    throw new Error("No slider named by its label");
+  }
+  const id = slider.getAttribute("id") ?? slider.id;
+  const [label] = findElements(
+    container,
+    (element) =>
+      element.tagName === "LABEL" && element.getAttribute("for") === id
+  );
+  expect(label?.textContent).toBe("When");
+  return slider;
+}
+
 const lastCall = () => previewParticipantView.mock.calls.at(-1);
 
 async function mounted(overrides: Partial<typeof props> = {}) {
@@ -172,6 +191,12 @@ describe("ContentPreview", () => {
     await settle(DEBOUNCE);
     expect(lastCall()?.[2]).toBe("2027-01-27T11:00:00.000Z");
     expect(phaseShown(container)).toBe("going_home");
+    const pressed = (label: string) =>
+      findButton(container, label).getAttribute("aria-pressed");
+    expect([pressed("During"), pressed("Going home")]).toEqual([
+      "false",
+      "true",
+    ]);
 
     await click(findButton(container, "After"));
     await settle(DEBOUNCE);
@@ -179,7 +204,7 @@ describe("ContentPreview", () => {
 
     // The slider moves in whole hours; dragging asks once it rests.
     const calls = previewParticipantView.mock.calls.length;
-    const slider = findByAriaLabel(container, "Date and time");
+    const slider = sliderIn(container);
     for (const step of ["10", "11", "12"]) {
       await type(slider, step);
     }

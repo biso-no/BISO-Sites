@@ -960,6 +960,45 @@ describe("preview (D8, C12)", () => {
     });
   });
 
+  test("a campus admin never reads names from another campus (R21)", async () => {
+    // Rooms can mix campuses: Ola from Oslo shares Kari's room.
+    fake.rows(MEMBERS).push(member("room-1", "p-ola", null));
+
+    currentCtx = bergenAdmin;
+    const limited = await previewParticipantView(
+      "b1",
+      { participantId: "p-kari" },
+      BEFORE,
+      "en"
+    );
+    expect(limited.ok && limited.view.room?.roommates).toEqual([
+      "Ingrid Berg",
+      "Someone from another campus",
+    ]);
+    expect(JSON.stringify(limited)).not.toContain("Ola");
+    const norwegian = await previewParticipantView(
+      "b1",
+      { participantId: "p-kari" },
+      BEFORE,
+      "no"
+    );
+    expect(norwegian.ok && norwegian.view.room?.roommates).toContain(
+      "En fra en annen campus"
+    );
+
+    currentCtx = globalAdmin;
+    const full = await previewParticipantView(
+      "b1",
+      { participantId: "p-kari" },
+      BEFORE,
+      "en"
+    );
+    expect(full.ok && full.view.room?.roommates).toEqual([
+      "Ingrid Berg",
+      "Ola Berg",
+    ]);
+  });
+
   test("a person of another big event, or a bad moment, is refused", async () => {
     fake
       .rows(PARTICIPANTS)

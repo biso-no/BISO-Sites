@@ -6,7 +6,10 @@ import { BIG_EVENT_TABLES } from "@repo/shared/big-events/tables";
 import { loadParticipantView } from "@repo/shared/big-events/view/load";
 import type { ParticipantView } from "@repo/shared/big-events/view/types";
 import { requireAuth } from "@/lib/authorization";
-import { canEditBigEventSettings } from "@/lib/big-events/access";
+import {
+  canEditBigEventSettings,
+  nameCampusFilter,
+} from "@/lib/big-events/access";
 import { revalidateBigEvent } from "@/lib/big-events/action-helpers";
 import {
   type ContentItem,
@@ -284,7 +287,8 @@ export async function listPreviewChoices(
  * The participant screen as one person, or "someone on Bus 2", sees it at
  * `at` (spec D8), by the same rules students get (ruling R9). Anyone with
  * access to the big event may preview, but only people and buses they may
- * see (C12). Returns the screen's view only, never rows.
+ * see (C12), and only names from campuses they may see (R21). Returns the
+ * screen's view only, never rows.
  */
 export async function previewParticipantView(
   bigEventId: string,
@@ -317,6 +321,9 @@ export async function previewParticipantView(
     db,
     event: found.event,
     locale: parsed.data.locale,
+    // Roommates and buddies from campuses the caller can't see stay
+    // unnamed (ruling R21).
+    nameCampuses: nameCampusFilter(found.access) ?? undefined,
     now: new Date(parsed.data.at),
     participant: who.participant,
   });

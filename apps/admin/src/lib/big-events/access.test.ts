@@ -15,6 +15,7 @@ import {
   canSeeParticipant,
   manageableGroupCampuses,
   messageCampusIds,
+  nameCampusFilter,
   participantCampusFilter,
   visibleBigEventFilters,
 } from "./access";
@@ -291,6 +292,20 @@ describe("canSeeGroup (C12)", () => {
     expect(canSeeGroup(bergenAccess, { campus_id: null })).toBe(false);
     expect(canSeeGroup({ level: "full" }, { campus_id: OSLO })).toBe(true);
     expect(canSeeGroup(null, { campus_id: BERGEN })).toBe(false);
+  });
+});
+
+describe("nameCampusFilter (R21)", () => {
+  test("full access names everyone; campus access only its own campuses", () => {
+    expect(nameCampusFilter({ level: "full" })).toBeNull();
+    expect(
+      nameCampusFilter({
+        campusIds: [BERGEN],
+        canEditSettings: true,
+        level: "campus",
+      })
+    ).toEqual([BERGEN]);
+    expect(nameCampusFilter(null)).toEqual([]);
   });
 });
 

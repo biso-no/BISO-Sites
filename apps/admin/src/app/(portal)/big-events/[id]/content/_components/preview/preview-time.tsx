@@ -54,8 +54,8 @@ export function PreviewTime({
           {label}
         </output>
       </div>
+      {/* Named by its visible label, "When" (WCAG 2.5.3). */}
       <input
-        aria-label={t("slider")}
         aria-valuetext={label}
         className="w-full accent-[#6b1e1e]"
         id={id}

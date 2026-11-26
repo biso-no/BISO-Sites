@@ -35,6 +35,8 @@ export interface Places {
 }
 
 interface NameRow extends Models.Row {
+  /** Read only when names are limited by campus. */
+  campus_id?: string | null;
   first_name: string;
   last_name: string | null;
 }
@@ -147,14 +149,26 @@ export async function previewPlaces(
 }
 
 /**
+ * Who may be named: people from `campuses` get their name, everyone else
+ * (including people with no campus) `label` (ruling R21, the admin
+ * preview for a campus admin).
+ */
+export interface NameFilter {
+  campuses: readonly (string | null)[];
+  label: string;
+}
+
+/**
  * "First Last" of the others in each of `groupIds`, by group id, sorted.
- * Reads only the names of those people (C5).
+ * Reads only the names of those people (C5), and their campus when `only`
+ * limits who may be named.
  */
 export async function otherNames(
   db: TablesDB,
   event: BigEventRow,
   groupIds: string[],
-  myId: string
+  myId: string,
+  only?: NameFilter
 ): Promise<Map<string, string[]>> {
   const byEvent = Query.equal("big_event_id", event.$id);
   const members = (
@@ -166,19 +180,22 @@ export async function otherNames(
       [byEvent, Query.isNull("leg")]
     )
   ).filter((member) => member.participant_id !== myId);
+  const columns = ["$id", "first_name", "last_name"];
   const people = await rowsWhereIn<NameRow>(
     db,
     T.participants,
     "$id",
     unique(members.map((member) => member.participant_id)),
-    [byEvent, Query.select(["$id", "first_name", "last_name"])]
+    [byEvent, Query.select(only ? [...columns, "campus_id"] : columns)]
   );
-  const names = new Map(
-    people.map((p) => [
-      p.$id,
-      [p.first_name, p.last_name].map(present).filter(Boolean).join(" "),
-    ])
-  );
+  const nameOf = (person: NameRow) =>
+    only && !only.campuses.includes(person.campus_id ?? null)
+      ? only.label
+      : [person.first_name, person.last_name]
+          .map(present)
+          .filter(Boolean)
+          .join(" ");
+  const names = new Map(people.map((p) => [p.$id, nameOf(p)]));
   const byGroup = new Map<string, string[]>();
   for (const member of members) {
     const name = names.get(member.participant_id);

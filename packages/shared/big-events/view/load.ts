@@ -69,6 +69,11 @@ interface PlaceRow extends Models.Row {
 const DB = "app";
 const T = BIG_EVENT_TABLES;
 const MAX_UPDATES = 50;
+/** A roommate or buddy the viewer may not see by name (ruling R21). */
+const UNNAMED: Record<Locale, string> = {
+  en: "Someone from another campus",
+  no: "En fra en annen campus",
+};
 
 const isPreview = (
   who: BigEventParticipantRow | PreviewParticipant
@@ -123,16 +128,20 @@ async function loadUpdates(
 /**
  * The trip as one participant (or a preview) sees it. Callers decide who may
  * see it; draft and archived big events are refused by `loadMyView`, not
- * here, so the admin can preview them.
+ * here, so the admin can preview them. `nameCampuses` is for the admin
+ * preview only: roommates and buddies from other campuses are then shown
+ * as "Someone from another campus", so a campus admin never reads their
+ * names (ruling R21). Students' own views leave it out.
  */
 export async function loadParticipantView(input: {
   db: TablesDB;
   event: BigEventRow;
   locale: Locale;
+  nameCampuses?: readonly (string | null)[];
   now: Date;
   participant: BigEventParticipantRow | PreviewParticipant;
 }): Promise<ParticipantView> {
-  const { db, event, locale, now, participant } = input;
+  const { db, event, locale, nameCampuses, now, participant } = input;
   const person = isPreview(participant) ? null : participant;
   if (person && person.big_event_id !== event.$id) {
     throw new Error("The participant is not on this big event.");
@@ -151,9 +160,12 @@ export async function loadParticipantView(input: {
     ...(places.room ? [places.room.$id] : []),
     ...places.social.filter((g) => g.kind === "buddy").map((g) => g.id),
   ];
+  const only = nameCampuses
+    ? { campuses: nameCampuses, label: UNNAMED[locale] }
+    : undefined;
   const names =
     person && named.length > 0
-      ? await otherNames(db, event, named, person.$id)
+      ? await otherNames(db, event, named, person.$id, only)
       : new Map<string, string[]>();
 
   const shown = busesShown(event);

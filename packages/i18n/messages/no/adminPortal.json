@@ -900,7 +900,6 @@
         "capped": "Bare de første {max} personene vises her.",
         "showing": "Viser: {name}",
         "when": "Når",
-        "slider": "Dato og tid",
         "presets": {
           "before": "Før",
           "during": "Under",

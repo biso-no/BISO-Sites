@@ -636,6 +636,44 @@ describe("loadParticipantView", () => {
     });
   });
 
+  it("names from campuses the viewer may not see are hidden (R21)", async () => {
+    // A room and a buddy group can mix campuses.
+    db.update(P, "p-room", { campus_id: "2" });
+    const limited = async (locale: "no" | "en") =>
+      loadParticipantView({
+        db: asDb(),
+        event: await be1(),
+        locale,
+        nameCampuses: ["1"],
+        now: DURING,
+        participant: await me(),
+      });
+
+    const en = await limited("en");
+    expect(en.room?.roommates).toEqual(["Someone from another campus"]);
+    expect(en.groups[0]).toEqual({
+      kind: "buddy",
+      members: ["Bodil Buddyvenn"],
+      name: "Fjellgeitene",
+    });
+    expect(JSON.stringify(en)).not.toContain("Rolf");
+    expect(JSON.stringify(en)).not.toContain("Romkamerat");
+    expect((await limited("no")).room?.roommates).toEqual([
+      "En fra en annen campus",
+    ]);
+
+    // People with no campus count as another campus.
+    db.update(P, "p-buddy", { campus_id: null });
+    expect((await limited("en")).groups[0]?.members).toEqual([
+      "Someone from another campus",
+    ]);
+
+    // Without the filter (the students' own view) nothing changes.
+    const own = await myView();
+    expect(own.room?.roommates).toEqual(["Rolf Romkamerat"]);
+    expect(own.groups[0]?.members).toEqual(["Bodil Buddyvenn"]);
+  });
+
   it("the view never carries other participants' contact details", async () => {
     const views = [
       await myView("en", BEFORE),
