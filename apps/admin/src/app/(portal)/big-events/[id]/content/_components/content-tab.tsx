@@ -8,7 +8,6 @@ import type {
   MoveDirection,
 } from "@/lib/big-events/content/items";
 import type { ContentLang } from "@/lib/big-events/content/schema";
-import type { BigEventUpdateValues } from "@/lib/big-events/form-schema";
 import {
   deleteContent,
   moveContent,
@@ -33,8 +32,6 @@ interface ContentTabProps {
   checklist: ChecklistSwitches;
   /** Every item, programme by start and the rest in their set order. */
   items: ContentItem[];
-  /** The stored settings for the switches; null without edit rights. */
-  settings: BigEventUpdateValues | null;
 }
 
 /** Which dialog is open; `key` remounts it so its form starts fresh. */
@@ -55,7 +52,6 @@ export function ContentTab({
   canEdit,
   checklist,
   items,
-  settings,
 }: ContentTabProps) {
   const t = useTranslations("adminPortal.bigEvents.content");
   const lang: ContentLang = useLocale() === "no" ? "no" : "en";
@@ -108,10 +104,10 @@ export function ContentTab({
       <ContentSection kind="checklist" onAdd={addTo("checklist")}>
         <ChecklistSwitchRows
           bigEventId={bigEventId}
+          canEdit={canEdit}
           checklist={checklist}
           // Starts again from the stored values after each refresh.
           key={`${checklist.ticket}-${checklist.membership}`}
-          settings={canEdit ? settings : null}
         />
         <ItemList
           actions={actions}

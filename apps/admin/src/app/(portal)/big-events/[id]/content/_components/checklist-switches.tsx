@@ -2,8 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { BigEventUpdateValues } from "@/lib/big-events/form-schema";
-import { updateBigEvent } from "../../../../_actions/big-events";
+import { setChecklistSwitch } from "../../../../_actions/big-event-content";
 import { STUDIO } from "../../../../_components/studio";
 import { SwitchRow } from "../../../_components/switch-row";
 import { useContentAction } from "./use-content-action";
@@ -20,12 +19,9 @@ const SWITCHES = [
 
 interface ChecklistSwitchesProps {
   bigEventId: string;
+  /** Switches for editors; a plain On/Off for those who may only read. */
+  canEdit: boolean;
   checklist: ChecklistSwitches;
-  /**
-   * The big event's stored settings, which `updateBigEvent` takes whole;
-   * null for callers who may only read.
-   */
-  settings: BigEventUpdateValues | null;
 }
 
 /**
@@ -35,25 +31,22 @@ interface ChecklistSwitchesProps {
  */
 export function ChecklistSwitchRows({
   bigEventId,
+  canEdit,
   checklist,
-  settings,
 }: ChecklistSwitchesProps) {
   const t = useTranslations("adminPortal.bigEvents.content.auto");
   const tDialog = useTranslations("adminPortal.bigEvents.content.dialog");
   const [shown, setShown] = useState(checklist);
   const { pending, run } = useContentAction();
 
-  function change(key: keyof ChecklistSwitches, value: boolean) {
-    if (!settings || pending) {
+  function change(entry: (typeof SWITCHES)[number], value: boolean) {
+    if (!canEdit || pending) {
       return;
     }
     const before = shown;
-    const column = SWITCHES.find((entry) => entry.key === key)?.column;
-    if (!column) {
-      return;
-    }
-    setShown({ ...shown, [key]: value });
-    run(() => updateBigEvent(bigEventId, { ...settings, [column]: value }), {
+    setShown({ ...shown, [entry.key]: value });
+    // Only this one column is written (ruling R18).
+    run(() => setChecklistSwitch(bigEventId, entry.column, value), {
       onFail: () => setShown(before),
       success: tDialog("saved"),
     });
@@ -68,14 +61,14 @@ export function ChecklistSwitchRows({
         {t("title")}
       </h3>
       {SWITCHES.map((entry) =>
-        settings ? (
+        canEdit ? (
           <SwitchRow
             checked={shown[entry.key]}
             help={t(entry.help)}
             id={`content-${entry.column}`}
             key={entry.key}
             label={t(entry.key)}
-            onChange={(value) => change(entry.key, value)}
+            onChange={(value) => change(entry, value)}
           />
         ) : (
           <div

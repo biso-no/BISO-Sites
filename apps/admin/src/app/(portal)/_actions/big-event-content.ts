@@ -15,7 +15,9 @@ import {
   toContentItem,
 } from "@/lib/big-events/content/items";
 import {
+  type ChecklistSwitch,
   type ContentSaveInput,
+  checklistSwitchSchema,
   contentIdSchema,
   contentSaveSchema,
 } from "@/lib/big-events/content/schema";
@@ -218,5 +220,37 @@ export async function moveContent(
     resourceType: RESOURCE_TYPE,
   });
   revalidateBigEvent(stored.big_event_id);
+  return { ok: true };
+}
+
+/**
+ * Turns one of the checklist's automatic items on or off (C7). Writes only
+ * that column, so a page opened before someone changed the settings can't
+ * put the old settings back (ruling R18).
+ */
+export async function setChecklistSwitch(
+  bigEventId: string,
+  key: ChecklistSwitch,
+  value: boolean
+): Promise<{ ok: true } | Refusal<"no_access" | "not_found">> {
+  const ctx = await requireAuth();
+  const flip = checklistSwitchSchema.parse({ key, value });
+  const found = await getBigEvent(bigEventId);
+  if (!found) {
+    return refuse("not_found");
+  }
+  if (!canEditBigEventSettings(found.access)) {
+    return refuse("no_access");
+  }
+  const { db } = await createAdminClient();
+  await db.updateRow(DATABASE_ID, BIG_EVENT_TABLES.events, bigEventId, {
+    [flip.key]: flip.value,
+  });
+  await logAuditEvent(ctx, "big_event.content.checklist_switch", {
+    payload: { big_event_id: bigEventId, key: flip.key, value: flip.value },
+    resourceId: bigEventId,
+    resourceType: "big_event",
+  });
+  revalidateBigEvent(bigEventId);
   return { ok: true };
 }

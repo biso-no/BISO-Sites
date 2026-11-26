@@ -1,9 +1,5 @@
 import { notFound } from "next/navigation";
 import { requireNavAccess } from "@/lib/authorization";
-import {
-  bigEventFormInitial,
-  toBigEventCampusId,
-} from "@/lib/big-events/form-schema";
 import { listContent } from "../../../_actions/big-event-content";
 import { getBigEvent } from "../../../_actions/big-events";
 import { ContentTab } from "./_components/content-tab";
@@ -32,7 +28,6 @@ export default async function BigEventContentPage({
     notFound();
   }
   const { event } = found;
-  const campusId = toBigEventCampusId(event.campus_id);
 
   return (
     <ContentTab
@@ -44,13 +39,6 @@ export default async function BigEventContentPage({
         ticket: event.checklist_ticket ?? true,
       }}
       items={content.items}
-      // The switches save through `updateBigEvent`, which takes the whole
-      // settings form; only editors get it.
-      settings={
-        content.canEdit && campusId
-          ? bigEventFormInitial(event, campusId)
-          : null
-      }
     />
   );
 }

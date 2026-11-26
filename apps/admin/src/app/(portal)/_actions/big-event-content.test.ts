@@ -95,9 +95,13 @@ mock.module("@/lib/authorization", () => ({
 }));
 mock.module("./audit-log", () => ({ logAuditEvent }));
 
-const { deleteContent, listContent, moveContent, saveContent } = await import(
-  "./big-event-content"
-);
+const {
+  deleteContent,
+  listContent,
+  moveContent,
+  saveContent,
+  setChecklistSwitch,
+} = await import("./big-event-content");
 
 const EVENTS = "big_events";
 const CONTENT = "big_event_content";
@@ -703,5 +707,62 @@ describe("moveContent", () => {
       error: "not_found",
       ok: false,
     });
+  });
+});
+
+describe("setChecklistSwitch (C7, ruling R18)", () => {
+  function event(id: string): FakeRow | undefined {
+    return fake.rows(EVENTS).find((candidate) => candidate.$id === id);
+  }
+
+  test("a switch flip doesn't touch any other big-event field", async () => {
+    expect(await setChecklistSwitch("b1", "checklist_ticket", false)).toEqual({
+      ok: true,
+    });
+
+    // Only that one column is written, so a stale page can't put old
+    // settings back.
+    expect(fake.db.updateRow).toHaveBeenCalledTimes(1);
+    expect(fake.db.updateRow.mock.calls[0]?.slice(1)).toEqual([
+      EVENTS,
+      "b1",
+      { checklist_ticket: false },
+    ]);
+    expect(event("b1")).toEqual({ ...bigEvent, checklist_ticket: false });
+    expect(event("b2")).not.toHaveProperty("checklist_ticket");
+    expect(logAuditEvent).toHaveBeenCalledTimes(1);
+    expect(logAuditEvent.mock.calls[0]?.[1]).toBe(
+      "big_event.content.checklist_switch"
+    );
+    expect(logAuditEvent.mock.calls[0]?.[2]).toMatchObject({
+      payload: { big_event_id: "b1", key: "checklist_ticket", value: false },
+      resourceId: "b1",
+    });
+  });
+
+  test("a campus admin without settings access gets no_access", async () => {
+    currentCtx = bergenAdmin;
+    expect(
+      await setChecklistSwitch("b1", "checklist_membership", false)
+    ).toEqual({ error: "no_access", ok: false });
+
+    currentCtx = nobody;
+    expect(
+      await setChecklistSwitch("b1", "checklist_membership", false)
+    ).toEqual({ error: "not_found", ok: false });
+
+    expect(fake.db.updateRow).not.toHaveBeenCalled();
+    expect(event("b1")).not.toHaveProperty("checklist_membership");
+    expect(logAuditEvent).not.toHaveBeenCalled();
+  });
+
+  test("only the two switches, and only on or off, are taken", async () => {
+    await expect(
+      setChecklistSwitch("b1", "status" as "checklist_ticket", false)
+    ).rejects.toThrow();
+    await expect(
+      setChecklistSwitch("b1", "checklist_ticket", "no" as unknown as boolean)
+    ).rejects.toThrow();
+    expect(fake.db.updateRow).not.toHaveBeenCalled();
   });
 });

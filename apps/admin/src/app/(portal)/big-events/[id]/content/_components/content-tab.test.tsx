@@ -9,7 +9,6 @@ import {
 } from "bun:test";
 import { act } from "react";
 import type { ContentItem } from "@/lib/big-events/content/items";
-import type { BigEventUpdateValues } from "@/lib/big-events/form-schema";
 import {
   findButton,
   findByAriaLabel,
@@ -40,12 +39,22 @@ const deleteContent = spyOn(contentActions, "deleteContent").mockImplementation(
 const moveContent = spyOn(contentActions, "moveContent").mockImplementation(
   async () => ({ ok: true })
 );
+const setChecklistSwitch = spyOn(
+  contentActions,
+  "setChecklistSwitch"
+).mockImplementation(async () => ({ ok: true }));
 const updateBigEvent = spyOn(
   bigEventActions,
   "updateBigEvent"
 ).mockImplementation(async () => ({ ok: true }));
 afterAll(() => {
-  for (const spy of [saveContent, deleteContent, moveContent, updateBigEvent]) {
+  for (const spy of [
+    saveContent,
+    deleteContent,
+    moveContent,
+    setChecklistSwitch,
+    updateBigEvent,
+  ]) {
     spy.mockRestore();
   }
 });
@@ -56,7 +65,13 @@ const mounter = createMounter();
 afterEach(() => mounter.unmount());
 afterAll(() => mounter.restore());
 beforeEach(() => {
-  for (const spy of [saveContent, deleteContent, moveContent, updateBigEvent]) {
+  for (const spy of [
+    saveContent,
+    deleteContent,
+    moveContent,
+    setChecklistSwitch,
+    updateBigEvent,
+  ]) {
     spy.mockClear();
   }
   refresh.mockClear();
@@ -112,27 +127,11 @@ const leader = item("k1", {
   phone: "+47 900 00 000",
   title_en: "Trip lead",
 });
-const settings: BigEventUpdateValues = {
-  campus_id: "2",
-  department_id: null,
-  ends_at: "2027-01-27T12:00:00.000Z",
-  group_checkin_enabled: false,
-  hero_image_url: "",
-  name_en: "",
-  name_no: "Winter Games",
-  place_address: "",
-  place_name: "Hemsedal",
-  starts_at: "2027-01-24T08:00:00.000Z",
-  status: "published",
-  travel_enabled: true,
-};
-
 const props = {
   bigEventId: "b1",
   canEdit: true,
   checklist: { membership: true, ticket: true },
   items: [party, sleepingBag, skiPass, leader],
-  settings,
 };
 
 function byRole(container: TestElement, role: string): TestElement {
@@ -241,7 +240,6 @@ describe("ContentTab", () => {
     const container = await mounter.mount(ContentTab, {
       ...props,
       canEdit: false,
-      settings: null,
     });
     const text = container.textContent;
     expect(text).toContain("Bring a sleeping bag");
@@ -282,7 +280,7 @@ describe("ContentTab", () => {
     );
   });
 
-  test("the checklist's automatic items are switched in the settings", async () => {
+  test("a checklist switch changes only that switch", async () => {
     const container = await mounter.mount(ContentTab, props);
     const [ticket] = findElements(
       container,
@@ -290,10 +288,14 @@ describe("ContentTab", () => {
     );
     expect(ticket?.getAttribute("aria-checked")).toBe("true");
     await click(ticket as TestElement);
-    expect(updateBigEvent).toHaveBeenCalledWith("b1", {
-      ...settings,
-      checklist_ticket: false,
-    });
+    // Ruling R18: never the whole settings form from when the page loaded.
+    expect(setChecklistSwitch).toHaveBeenCalledWith(
+      "b1",
+      "checklist_ticket",
+      false
+    );
+    expect(updateBigEvent).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith("Changes saved");
     expect(refresh).toHaveBeenCalled();
   });
 });

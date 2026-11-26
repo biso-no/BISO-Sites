@@ -133,3 +133,16 @@ export const contentSaveSchema = contentInputSchema.and(
 export type ContentInput = z.input<typeof contentInputSchema>;
 export type ContentSaveInput = z.input<typeof contentSaveSchema>;
 export type ParsedContentSave = z.output<typeof contentSaveSchema>;
+
+/** The checklist's automatic items, switched on the big event (C7). */
+export const CHECKLIST_SWITCHES = [
+  "checklist_ticket",
+  "checklist_membership",
+] as const;
+export type ChecklistSwitch = (typeof CHECKLIST_SWITCHES)[number];
+
+/** One switch flip, as `setChecklistSwitch` takes it. */
+export const checklistSwitchSchema = z.object({
+  key: z.enum(CHECKLIST_SWITCHES),
+  value: z.boolean(),
+});
