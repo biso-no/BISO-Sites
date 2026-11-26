@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  appTripPath,
-  isPhoneUserAgent,
-  openInAppLink,
-  tripPath,
-} from "./app-link";
+import { isPhoneUserAgent, openInAppLink, tripPath } from "./app-link";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
@@ -30,12 +25,20 @@ describe("phone user agents", () => {
 describe("open in the app only with the switch on a phone", () => {
   const slug = "winter-games-2027";
 
-  it("links to the app's path on a phone with the switch on", () => {
+  it("opens the app's own scheme on a phone with the switch on", () => {
+    // Ruling R14: the push deep link. A Universal Link to biso.no from a
+    // biso.no page stays in Safari.
     expect(openInAppLink({ enabled: true, slug, userAgent: IPHONE })).toBe(
-      "/app/big-events/winter-games-2027"
+      "biso://big-event?slug=winter-games-2027"
     );
     expect(openInAppLink({ enabled: true, slug, userAgent: ANDROID })).toBe(
-      "/app/big-events/winter-games-2027"
+      "biso://big-event?slug=winter-games-2027"
+    );
+  });
+
+  it("encodes the slug as the pushes do", () => {
+    expect(openInAppLink({ enabled: true, slug: "a&b", userAgent: IPAD })).toBe(
+      "biso://big-event?slug=a%26b"
     );
   });
 
@@ -54,9 +57,6 @@ describe("open in the app only with the switch on a phone", () => {
 describe("trip paths", () => {
   it("puts the slug in the path, encoded", () => {
     expect(tripPath("winter-games-2027")).toBe("/big-events/winter-games-2027");
-    expect(appTripPath("winter-games-2027")).toBe(
-      "/app/big-events/winter-games-2027"
-    );
     expect(tripPath("a/b?c")).toBe("/big-events/a%2Fb%3Fc");
   });
 });

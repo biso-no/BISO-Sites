@@ -207,15 +207,15 @@ describe("renders my bus, room and programme for each phase", () => {
 describe("open in the app", () => {
   it("shows the link it is given", async () => {
     const html = await render(tripView("before"), {
-      appLink: "/app/big-events/winter-games-2027",
+      appLink: "biso://big-event?slug=winter-games-2027",
     });
-    expect(html).toContain('href="/app/big-events/winter-games-2027"');
+    expect(html).toContain('href="biso://big-event?slug=winter-games-2027"');
     expect(html).toContain("Open in the app");
   });
 
   it("shows nothing without one", async () => {
     const html = await render(tripView("before"));
-    expect(html).not.toContain("/app/big-events/");
+    expect(html).not.toContain("biso://");
     expect(html).not.toContain("Open in the app");
   });
 });

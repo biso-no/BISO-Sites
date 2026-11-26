@@ -1,3 +1,5 @@
+import { bigEventDeepLink } from "@repo/shared/big-events/messages/deep-link";
+
 /**
  * Where a big event's trip lives on the web, and when to offer the app
  * (Stage 4 C10). Pure, so the page and the `/app/` redirect share it.
@@ -18,17 +20,13 @@ export function tripPath(slug: string): string {
 }
 
 /**
- * The app's deep link for the same trip (spec D11). App versions that know
- * the route open it; any browser that lands on it is sent back to the trip
- * page by `app/big-events/[slug]/route.ts`.
- */
-export function appTripPath(slug: string): string {
-  return `/app${tripPath(slug)}`;
-}
-
-/**
  * "Open in the app": only while `big_events_app_screen` is on (off until the
  * app's first release with the screen is in the stores) and only on a phone.
+ *
+ * The app's own `biso://` scheme, the deep link big event pushes carry
+ * (ruling R14), not `/app/big-events/<slug>`: iOS doesn't follow a Universal
+ * Link from a page on the same domain, so that tap would stay in Safari.
+ * The `/app/` path stays the Universal Link for links from elsewhere.
  */
 export function openInAppLink(input: {
   enabled: boolean;
@@ -36,6 +34,6 @@ export function openInAppLink(input: {
   userAgent: string | null;
 }): string | null {
   return input.enabled && isPhoneUserAgent(input.userAgent)
-    ? appTripPath(input.slug)
+    ? bigEventDeepLink(input.slug)
     : null;
 }

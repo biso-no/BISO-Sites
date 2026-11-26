@@ -39,8 +39,27 @@ test("a connected ticket links to the trip page, and not into the app yet", () =
     state: "connected",
   });
   expect(html).toContain("bigEvents.connect.connected.title");
+  expect(html).toContain("bigEvents.connect.connected.body");
   expect(html).toContain('href="/big-events/winter-games-2027"');
   expect(html).toContain("bigEvents.connect.connected.seeTrip");
   // Ruling R32 (Stage 1): no "Open in the app" on this page.
   expect(html).not.toContain("/app/big-events/");
+  expect(html).not.toContain("biso://");
+});
+
+test("the connected copy names the trip page and the app", async () => {
+  // Ruling R16b: no longer "only in the app".
+  const { loadMessages } = await import("@repo/i18n/messages");
+  const body = async (locale: "en" | "no") =>
+    (
+      (await loadMessages(locale)) as unknown as {
+        bigEvents: { connect: { connected: { body: string } } };
+      }
+    ).bigEvents.connect.connected.body;
+  expect(await body("en")).toBe(
+    "Your bus, room and updates are on your trip page, and in the BISO app."
+  );
+  expect(await body("no")).toBe(
+    "Bussen, rommet og oppdateringene dine finner du på siden for turen din, og i BISO-appen."
+  );
 });

@@ -112,7 +112,7 @@ describe("the trip page", () => {
 
 describe("open in the app only with the switch on a phone", () => {
   const ok: TripView = { state: "ok", view: tripView("during") };
-  const APP_LINK = 'href="/app/big-events/winter-games-2027"';
+  const APP_LINK = 'href="biso://big-event?slug=winter-games-2027"';
 
   it("on a phone with the switch on", async () => {
     isFeatureEnabled.mockResolvedValue(true);

@@ -10,7 +10,7 @@
     },
     "connected": {
       "title": "You're connected!",
-      "body": "Your bus, room and updates will show in the BISO app.",
+      "body": "Your bus, room and updates are on your trip page, and in the BISO app.",
       "seeTrip": "See your trip"
     },
     "signedOut": {
