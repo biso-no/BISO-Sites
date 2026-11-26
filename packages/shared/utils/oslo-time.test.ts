@@ -3,6 +3,7 @@ import {
   formatOsloDate,
   formatOsloTime,
   isoToOsloWallClock,
+  osloDaysBetween,
   osloWallClockToIso,
   receiptDateInOslo,
   todayInOslo,
@@ -84,5 +85,14 @@ describe("Oslo calendar days", () => {
     expect(receiptDateInOslo("2026-11-05T00:00:00.000Z")).toBe("2026-11-05");
     expect(receiptDateInOslo(null)).toBeNull();
     expect(receiptDateInOslo("nope")).toBeNull();
+  });
+});
+
+describe("osloDaysBetween", () => {
+  it("counts calendar days, across DST and in both directions", () => {
+    expect(osloDaysBetween("2027-01-08", "2027-01-08")).toBe(0);
+    expect(osloDaysBetween("2027-01-08", "2027-01-11")).toBe(3);
+    expect(osloDaysBetween("2027-03-27", "2027-03-29")).toBe(2);
+    expect(osloDaysBetween("2027-01-11", "2027-01-08")).toBe(-3);
   });
 });
