@@ -886,6 +886,43 @@
         "description": "Participants won't see it any more.",
         "confirm": "Delete",
         "deleted": "Deleted"
+      },
+      "preview": {
+        "title": "Preview",
+        "help": "What students see on their phone. Pick who and when.",
+        "show": "Show preview",
+        "hide": "Hide preview",
+        "as": "Preview as",
+        "someoneOn": "Someone on {bus}",
+        "someoneOnFrom": "Someone on {bus} ({campus})",
+        "find": "Find a participant",
+        "noMatch": "No one by that name.",
+        "capped": "Only the first {max} people are listed here.",
+        "showing": "Showing: {name}",
+        "when": "When",
+        "slider": "Date and time",
+        "presets": {
+          "before": "Before",
+          "during": "During",
+          "going_home": "Going home",
+          "after": "After"
+        },
+        "noGoingHome": "“Going home” shows once there is a bus home with a departure time.",
+        "language": "Language",
+        "languages": {
+          "no": "Norsk",
+          "en": "English"
+        },
+        "frame": "The participant screen",
+        "loading": "Loading the preview…",
+        "nobody": "When there are people on the list, you can see their screen here.",
+        "busesHidden": "Students see their bus once the bus lists are published.",
+        "refusals": {
+          "no_access": "You can't see this person's screen.",
+          "not_found": "This person or bus is no longer on the list. Reload the page.",
+          "invalid": "Couldn't show the preview. Reload the page.",
+          "failed": "Couldn't show the preview. Try again in a moment."
+        }
       }
     }
   },

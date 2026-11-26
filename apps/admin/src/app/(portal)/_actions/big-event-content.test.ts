@@ -98,7 +98,9 @@ mock.module("./audit-log", () => ({ logAuditEvent }));
 const {
   deleteContent,
   listContent,
+  listPreviewChoices,
   moveContent,
+  previewParticipantView,
   saveContent,
   setChecklistSwitch,
 } = await import("./big-event-content");
@@ -764,5 +766,234 @@ describe("setChecklistSwitch (C7, ruling R18)", () => {
       setChecklistSwitch("b1", "checklist_ticket", "no" as unknown as boolean)
     ).rejects.toThrow();
     expect(fake.db.updateRow).not.toHaveBeenCalled();
+  });
+});
+
+describe("preview (D8, C12)", () => {
+  const PARTICIPANTS = "big_event_participants";
+  const GROUPS = "big_event_groups";
+  const MEMBERS = "big_event_group_members";
+  /** 12:00 in Oslo, three days before the start. */
+  const BEFORE = "2027-01-21T11:00:00.000Z";
+  /** 12:00 in Oslo on the last day, two hours before the buses home. */
+  const GOING_HOME = "2027-01-27T11:00:00.000Z";
+
+  function person(id: string, first: string, campus: string): FakeRow {
+    return {
+      $id: id,
+      big_event_id: "b1",
+      campus_id: campus,
+      first_name: first,
+      last_name: "Berg",
+      membership_valid: true,
+      phone: "+47 400 00 000",
+      ticket_email: `${id}@example.com`,
+      user_id: null,
+    };
+  }
+
+  function bus(id: string, name: string, campus: string): FakeRow {
+    return {
+      $id: id,
+      big_event_id: "b1",
+      campus_id: campus,
+      contact_name: null,
+      contact_phone: null,
+      home_departs_at: "2027-01-27T13:00:00.000+00:00",
+      kind: "bus",
+      name,
+      out_departs_at: "2027-01-24T05:00:00.000+00:00",
+      out_meeting_point: "BI Nydalen",
+    };
+  }
+
+  function member(group: string, participant: string, leg: string | null) {
+    return {
+      $id: `${group}-${participant}-${leg ?? "none"}`,
+      big_event_id: "b1",
+      group_id: group,
+      leg,
+      participant_id: participant,
+    };
+  }
+
+  beforeEach(() => {
+    fake.reset({
+      [CONTENT]: [item("c1", { title_en: "Bring a sleeping bag" })],
+      [EVENTS]: [
+        {
+          ...bigEvent,
+          bus_lists_published_at: "2027-01-10T10:00:00.000+00:00",
+          travel_enabled: true,
+        },
+      ],
+      [GROUPS]: [
+        bus("bus-bergen", "Bus 2", "2"),
+        bus("bus-oslo", "Bus 1", "1"),
+        {
+          $id: "room-1",
+          big_event_id: "b1",
+          campus_id: "2",
+          kind: "room",
+          name: "Room 1",
+        },
+      ],
+      [MEMBERS]: [
+        member("bus-bergen", "p-kari", "out"),
+        member("bus-bergen", "p-kari", "home"),
+        member("room-1", "p-kari", null),
+        member("room-1", "p-ingrid", null),
+      ],
+      [PARTICIPANTS]: [
+        person("p-ola", "Ola", "1"),
+        person("p-kari", "Kari", "2"),
+        person("p-ingrid", "Ingrid", "2"),
+      ],
+    });
+  });
+
+  test("preview as someone on a bus", async () => {
+    const before = await previewParticipantView(
+      "b1",
+      { busId: "bus-bergen" },
+      BEFORE,
+      "en"
+    );
+    if (!before.ok) {
+      throw new Error(`refused: ${before.error}`);
+    }
+    // That bus both ways, and nobody's name, room or updates.
+    expect(before.view.buses.out?.name).toBe("Bus 2");
+    expect(before.view.buses.home?.name).toBe("Bus 2");
+    expect(before.view.me.firstName).toBe("");
+    expect(before.view.room).toBeNull();
+    expect(before.view.updates).toEqual([]);
+    expect(before.view.checklist.map((entry) => entry.text)).toContain(
+      "Bring a sleeping bag"
+    );
+    expect(before.view.phase.phase).toBe("before");
+
+    const home = await previewParticipantView(
+      "b1",
+      { busId: "bus-bergen" },
+      GOING_HOME,
+      "no"
+    );
+    expect(home.ok && home.view.phase.phase).toBe("going_home");
+
+    // A campus admin sees only their own campus's buses.
+    currentCtx = bergenAdmin;
+    expect(
+      (
+        await previewParticipantView(
+          "b1",
+          { busId: "bus-bergen" },
+          BEFORE,
+          "en"
+        )
+      ).ok
+    ).toBeTrue();
+    expect(
+      await previewParticipantView("b1", { busId: "bus-oslo" }, BEFORE, "en")
+    ).toEqual({ error: "no_access", ok: false });
+    // A room isn't a bus, and a missing bus is gone.
+    expect(
+      await previewParticipantView("b1", { busId: "room-1" }, BEFORE, "en")
+    ).toEqual({ error: "not_found", ok: false });
+    expect(
+      await previewParticipantView("b1", { busId: "gone" }, BEFORE, "en")
+    ).toEqual({ error: "not_found", ok: false });
+    // Previewing writes nothing.
+    expect(fake.db.updateRow).not.toHaveBeenCalled();
+    expect(fake.db.createRow).not.toHaveBeenCalled();
+  });
+
+  test("campus admins can't preview another campus's participant", async () => {
+    currentCtx = bergenAdmin;
+    expect(
+      await previewParticipantView(
+        "b1",
+        { participantId: "p-ola" },
+        BEFORE,
+        "en"
+      )
+    ).toEqual({ error: "no_access", ok: false });
+
+    const kari = await previewParticipantView(
+      "b1",
+      { participantId: "p-kari" },
+      BEFORE,
+      "en"
+    );
+    if (!kari.ok) {
+      throw new Error(`refused: ${kari.error}`);
+    }
+    expect(kari.view.me.firstName).toBe("Kari");
+    expect(kari.view.room?.roommates).toEqual(["Ingrid Berg"]);
+    expect(kari.view.buses.home?.name).toBe("Bus 2");
+
+    // "Preview as" offers only the people and buses the caller may see,
+    // with names and ids only.
+    const choices = await listPreviewChoices("b1");
+    expect(choices).toEqual({
+      buses: [{ campusId: "2", id: "bus-bergen", name: "Bus 2" }],
+      capped: false,
+      ok: true,
+      people: [
+        { id: "p-ingrid", name: "Ingrid Berg" },
+        { id: "p-kari", name: "Kari Berg" },
+      ],
+    });
+
+    currentCtx = nobody;
+    expect(
+      await previewParticipantView(
+        "b1",
+        { participantId: "p-kari" },
+        BEFORE,
+        "en"
+      )
+    ).toEqual({ error: "no_access", ok: false });
+    expect(await listPreviewChoices("b1")).toEqual({
+      error: "no_access",
+      ok: false,
+    });
+  });
+
+  test("a person of another big event, or a bad moment, is refused", async () => {
+    fake
+      .rows(PARTICIPANTS)
+      .push({ ...person("p-x", "Xena", "2"), big_event_id: "b2" });
+    expect(
+      await previewParticipantView("b1", { participantId: "p-x" }, BEFORE, "en")
+    ).toEqual({ error: "not_found", ok: false });
+    expect(
+      await previewParticipantView(
+        "b1",
+        { participantId: "p-kari" },
+        "soon",
+        "en"
+      )
+    ).toEqual({ error: "invalid", ok: false });
+    expect(
+      await previewParticipantView(
+        "b1",
+        { participantId: "p-kari" },
+        BEFORE,
+        "de" as "en"
+      )
+    ).toEqual({ error: "invalid", ok: false });
+  });
+
+  test("buses aren't offered when the big event has no travel", async () => {
+    const [event] = fake.rows(EVENTS);
+    Object.assign(event ?? {}, { travel_enabled: false });
+    const choices = await listPreviewChoices("b1");
+    expect(choices.ok && choices.buses).toEqual([]);
+    expect(choices.ok && choices.people.map((entry) => entry.name)).toEqual([
+      "Ingrid Berg",
+      "Kari Berg",
+      "Ola Berg",
+    ]);
   });
 });

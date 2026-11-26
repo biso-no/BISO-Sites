@@ -886,6 +886,43 @@
         "description": "Deltakerne ser det ikke lenger.",
         "confirm": "Slett",
         "deleted": "Slettet"
+      },
+      "preview": {
+        "title": "Forhåndsvisning",
+        "help": "Slik ser studentene det på mobilen. Velg hvem og når.",
+        "show": "Vis forhåndsvisning",
+        "hide": "Skjul forhåndsvisning",
+        "as": "Forhåndsvis som",
+        "someoneOn": "Noen på {bus}",
+        "someoneOnFrom": "Noen på {bus} ({campus})",
+        "find": "Finn en deltaker",
+        "noMatch": "Ingen med det navnet.",
+        "capped": "Bare de første {max} personene vises her.",
+        "showing": "Viser: {name}",
+        "when": "Når",
+        "slider": "Dato og tid",
+        "presets": {
+          "before": "Før",
+          "during": "Under",
+          "going_home": "Hjemreise",
+          "after": "Etter"
+        },
+        "noGoingHome": "«Hjemreise» vises når det finnes en buss hjem med avreisetid.",
+        "language": "Språk",
+        "languages": {
+          "no": "Norsk",
+          "en": "English"
+        },
+        "frame": "Deltakerskjermen",
+        "loading": "Henter forhåndsvisningen…",
+        "nobody": "Når det er folk på listen, kan du se skjermen deres her.",
+        "busesHidden": "Studentene ser bussen sin når busslistene er publisert.",
+        "refusals": {
+          "no_access": "Du har ikke tilgang til å se skjermen til denne personen.",
+          "not_found": "Denne personen eller bussen er ikke på listen lenger. Last inn siden på nytt.",
+          "invalid": "Kunne ikke vise forhåndsvisningen. Last inn siden på nytt.",
+          "failed": "Kunne ikke vise forhåndsvisningen. Prøv igjen om litt."
+        }
       }
     }
   },

@@ -156,6 +156,18 @@ export function canManageGroup(
 }
 
 /**
+ * Whether the caller sees a group, e.g. a bus in the Content preview's
+ * "Preview as" (C12): the same groups the Groups tab lists, so campus access
+ * sees only its own campuses' buses.
+ */
+export function canSeeGroup(
+  access: BigEventAccess,
+  group: Pick<BigEventGroupRow, "campus_id">
+): boolean {
+  return canManageGroup(access, group);
+}
+
+/**
  * Campuses the caller may create groups on (ruling R6), also before the big
  * event has any groups or people: campus access → its own campuses (never
  * National); full access → the big event's campus, or on a National big

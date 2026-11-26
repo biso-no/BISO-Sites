@@ -3,6 +3,8 @@
 import { ID } from "@repo/api";
 import { createAdminClient } from "@repo/api/server";
 import { BIG_EVENT_TABLES } from "@repo/shared/big-events/tables";
+import { loadParticipantView } from "@repo/shared/big-events/view/load";
+import type { ParticipantView } from "@repo/shared/big-events/view/types";
 import { requireAuth } from "@/lib/authorization";
 import { canEditBigEventSettings } from "@/lib/big-events/access";
 import { revalidateBigEvent } from "@/lib/big-events/action-helpers";
@@ -14,6 +16,13 @@ import {
   sortContentRows,
   toContentItem,
 } from "@/lib/big-events/content/items";
+import {
+  loadPreviewChoices,
+  type PreviewAs,
+  type PreviewChoices,
+  previewRequestSchema,
+  resolvePreviewAs,
+} from "@/lib/big-events/content/preview";
 import {
   type ChecklistSwitch,
   type ContentSaveInput,
@@ -253,4 +262,63 @@ export async function setChecklistSwitch(
   });
   revalidateBigEvent(bigEventId);
   return { ok: true };
+}
+
+/**
+ * "Preview as" (spec D8): the people and buses the caller may see (C12),
+ * with names and ids only.
+ */
+export async function listPreviewChoices(
+  bigEventId: string
+): Promise<({ ok: true } & PreviewChoices) | Refusal<"no_access">> {
+  const found = await getBigEvent(bigEventId);
+  if (!found) {
+    return refuse("no_access");
+  }
+  const { db } = await createAdminClient();
+  const choices = await loadPreviewChoices(db, found.event, found.access);
+  return { ...choices, ok: true };
+}
+
+/**
+ * The participant screen as one person, or "someone on Bus 2", sees it at
+ * `at` (spec D8), by the same rules students get (ruling R9). Anyone with
+ * access to the big event may preview, but only people and buses they may
+ * see (C12). Returns the screen's view only, never rows.
+ */
+export async function previewParticipantView(
+  bigEventId: string,
+  as: PreviewAs,
+  at: string,
+  locale: "no" | "en"
+): Promise<
+  | { ok: true; view: ParticipantView }
+  | Refusal<"invalid" | "no_access" | "not_found">
+> {
+  const found = await getBigEvent(bigEventId);
+  if (!found) {
+    return refuse("no_access");
+  }
+  const parsed = previewRequestSchema.safeParse({ as, at, locale });
+  if (!parsed.success) {
+    return refuse("invalid");
+  }
+  const { db } = await createAdminClient();
+  const who = await resolvePreviewAs(
+    db,
+    found.event,
+    found.access,
+    parsed.data.as
+  );
+  if (!who.ok) {
+    return refuse(who.error);
+  }
+  const view = await loadParticipantView({
+    db,
+    event: found.event,
+    locale: parsed.data.locale,
+    now: new Date(parsed.data.at),
+    participant: who.participant,
+  });
+  return { ok: true, view };
 }

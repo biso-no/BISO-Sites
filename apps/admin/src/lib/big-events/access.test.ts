@@ -10,6 +10,7 @@ import {
   canEditBigEventSettings,
   canManageGroup,
   canManageMessage,
+  canSeeGroup,
   canSeeMessage,
   canSeeParticipant,
   manageableGroupCampuses,
@@ -274,6 +275,22 @@ describe("campus admin scoping (R16)", () => {
         level: "campus",
       })
     ).toEqual([NO_MATCH_FILTER]);
+  });
+});
+
+describe("canSeeGroup (C12)", () => {
+  const bergenAccess: BigEventAccess = {
+    campusIds: [BERGEN],
+    canEditSettings: false,
+    level: "campus",
+  };
+
+  test("campus admins see only their own campus's buses", () => {
+    expect(canSeeGroup(bergenAccess, { campus_id: BERGEN })).toBe(true);
+    expect(canSeeGroup(bergenAccess, { campus_id: OSLO })).toBe(false);
+    expect(canSeeGroup(bergenAccess, { campus_id: null })).toBe(false);
+    expect(canSeeGroup({ level: "full" }, { campus_id: OSLO })).toBe(true);
+    expect(canSeeGroup(null, { campus_id: BERGEN })).toBe(false);
   });
 });
 
