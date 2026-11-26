@@ -13,6 +13,20 @@ import sanitizeHtml, { type IOptions, type Transformer } from "sanitize-html";
 const LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
 const MEDIA_PROTOCOLS = new Set(["https:"]);
 const MEDIA_TAGS = new Set(["img", "video", "audio"]);
+/**
+ * What `DescriptionBlockEditor` writes on a media `<figure>`: it rebuilds a
+ * media block from these when the page is opened again (ruling R7). Their
+ * values stay text, never followed or shown, so they are inert.
+ */
+const FIGURE_DATA_ATTRIBUTES = [
+  "data-media-kind",
+  "data-url",
+  "data-file-id",
+  "data-file-name",
+  "data-mime-type",
+  "data-alt",
+  "data-caption",
+];
 
 /**
  * htmlparser2's parse is quadratic in nesting depth, so markup with more tag
@@ -67,6 +81,7 @@ const keepSrc = keepUrl("src", MEDIA_PROTOCOLS);
 const OPTIONS: IOptions = {
   allowedAttributes: {
     a: ["href", "title"],
+    figure: FIGURE_DATA_ATTRIBUTES,
     audio: ["src", "controls", "title"],
     img: ["src", "alt", "title"],
     video: ["src", "controls", "title"],
@@ -121,7 +136,8 @@ function hasMoreTagsThan(html: string, limit: number): boolean {
  * Info page HTML reduced to C3: the tags `p, h3, ul, ol, li, strong, em, br,
  * a, figure, figcaption, img, video, audio`; links to http(s), mailto and
  * tel; media from https only; no attributes but `href`, `src`, `alt`,
- * `controls` and `title`. Other tags are unwrapped with their text kept
+ * `controls` and `title`, plus the editor's own `data-*` attributes on
+ * `figure` (`FIGURE_DATA_ATTRIBUTES`). Other tags are unwrapped with their text kept
  * (scripts and styles go with their content). Markup with more than
  * `MAX_TAG_STARTS` tags comes back as one escaped paragraph.
  */

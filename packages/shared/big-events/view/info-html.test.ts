@@ -8,7 +8,7 @@ const EDITOR_HTML = [
   "<h3>Packing</h3>",
   "<p>Bring &amp; pack</p>",
   "<ul><li>Skis</li><li>Charger</li></ul>",
-  '<figure data-media-kind="image" data-url="https://cdn.example/map.png" data-alt="Map">',
+  '<figure data-media-kind="image" data-url="https://cdn.example/map.png" data-file-id="f1" data-file-name="map.png" data-mime-type="image/png" data-alt="Map" data-caption="Venue map">',
   '<img src="https://cdn.example/map.png" alt="Map" />',
   "<figcaption>Venue map</figcaption></figure>",
   '<figure data-media-kind="video"><video controls src="https://cdn.example/v.mp4"></video></figure>',
@@ -17,18 +17,23 @@ const EDITOR_HTML = [
 ].join("");
 
 describe("sanitizeInfoHtml", () => {
-  it("keeps the editor's markup and drops its data attributes", () => {
-    expect(sanitizeInfoHtml(EDITOR_HTML)).toBe(
-      [
-        "<h3>Packing</h3>",
-        "<p>Bring &amp; pack</p>",
-        "<ul><li>Skis</li><li>Charger</li></ul>",
-        '<figure><img src="https://cdn.example/map.png" alt="Map" />',
-        "<figcaption>Venue map</figcaption></figure>",
-        '<figure><video controls src="https://cdn.example/v.mp4"></video></figure>',
-        '<figure><audio controls src="https://cdn.example/a.mp3"></audio></figure>',
-        '<figure><a href="https://cdn.example/rules.pdf">rules.pdf</a></figure>',
-      ].join("")
+  it("keeps the editor's markup as written, figure data attributes included", () => {
+    expect(sanitizeInfoHtml(EDITOR_HTML)).toBe(EDITOR_HTML);
+  });
+
+  it("keeps only the editor's data attributes, only on figure, as text", () => {
+    expect(
+      sanitizeInfoHtml(
+        '<figure data-media-kind="image" data-x="1" data-url="javascript:alert(1)" ' +
+          'data-caption="&lt;script&gt;alert(1)&lt;/script&gt;" onclick="x()" class="c">' +
+          '<img src="https://cdn.example/a.png" alt="A" data-url="x" /></figure>' +
+          '<p data-media-kind="image">t</p><a href="https://biso.no" data-url="x">l</a>'
+      )
+    ).toBe(
+      '<figure data-media-kind="image" data-url="javascript:alert(1)" ' +
+        'data-caption="&lt;script&gt;alert(1)&lt;/script&gt;">' +
+        '<img src="https://cdn.example/a.png" alt="A" /></figure>' +
+        '<p>t</p><a href="https://biso.no">l</a>'
     );
   });
 
