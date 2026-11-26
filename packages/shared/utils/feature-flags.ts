@@ -104,6 +104,15 @@ export const FEATURE_FLAGS = [
     defaultEnabled: false,
   },
   {
+    key: "big_events_app_screen",
+    group: "big_events",
+    title: "Big events: open in the app",
+    description:
+      'Show "Open in the app" on the web trip page. Turn on when the app ' +
+      "version with the trip screen is in the stores.",
+    defaultEnabled: false,
+  },
+  {
     key: "ai_admin_copilot",
     group: "ai",
     title: "Admin AI copilot",

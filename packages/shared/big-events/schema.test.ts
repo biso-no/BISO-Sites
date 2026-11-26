@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   BIG_EVENT_STATUSES,
   BIG_EVENT_TABLES,
+  CONTENT_KINDS,
   DELIVERY_CHANNELS,
   DELIVERY_KINDS,
   DELIVERY_STATUSES,
@@ -71,6 +72,8 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     "auto_bus_moved",
     "auto_departure_reminder",
     "auto_texts",
+    "checklist_ticket",
+    "checklist_membership",
   ],
   big_event_participants: [
     "big_event_id",
@@ -169,6 +172,28 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     "sms_count",
     "failed_count",
   ],
+  big_event_content: [
+    "big_event_id",
+    "kind",
+    "sort",
+    "title_no",
+    "title_en",
+    "body_no",
+    "body_en",
+    "place_no",
+    "place_en",
+    "note_no",
+    "note_en",
+    "starts_at",
+    "ends_at",
+    "name",
+    "phone",
+    "email",
+    "url",
+    "emergency",
+    "auto_lang",
+    "updated_by",
+  ],
   big_event_message_recipients: [
     "big_event_id",
     "message_id",
@@ -212,6 +237,8 @@ describe("big events schema", () => {
       ...MESSAGE_STATUSES,
     ]);
     expect(elements("big_event_messages", "leg")).toEqual([...GROUP_LEGS]);
+    expect(elements("big_event_content", "kind")).toEqual([...CONTENT_KINDS]);
+    expect(elements("big_event_content", "auto_lang")).toEqual(["no", "en"]);
     expect(elements("big_event_group_members", "leg")).toEqual([...GROUP_LEGS]);
     expect(elements("big_event_participants", "suggested_reason")).toEqual([
       ...SUGGESTION_REASONS,
