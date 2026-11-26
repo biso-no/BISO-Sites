@@ -583,6 +583,35 @@ describe("loadParticipantView", () => {
     });
   });
 
+  it("maps links are web links only", async () => {
+    db.update(G, "g-bus1", {
+      home_maps_url: "mailto:driver@mail.example",
+      out_maps_url: "tel:+4790000000",
+    });
+    const { buses } = await myView();
+    expect(buses.out?.mapsUrl).toBeNull();
+    expect(buses.home?.mapsUrl).toBeNull();
+
+    db.update(G, "g-bus1", {
+      home_maps_url: "http://maps.example/hotel",
+      out_maps_url: "https://maps.example/nydalen",
+    });
+    const web = (await myView()).buses;
+    expect(web.out?.mapsUrl).toBe("https://maps.example/nydalen");
+    expect(web.home?.mapsUrl).toBe("http://maps.example/hotel");
+  });
+
+  it("a participant and a bus without a campus still match", async () => {
+    db.update(P, "p-me", { campus_id: null });
+    expect((await myView()).buses).toMatchObject({ home: null, out: null });
+
+    db.update(G, "g-bus1", { campus_id: null });
+    expect((await myView()).buses).toMatchObject({
+      home: { name: "Bus 1" },
+      out: { name: "Bus 1" },
+    });
+  });
+
   it("room shows roommates' names, buddies show names, teams show no members", async () => {
     const view = await myView();
     expect(view.room).toEqual({
@@ -875,6 +904,22 @@ describe("loadParticipantView", () => {
     expect((await preview("g-bus-bergen", "2")).buses.out?.name).toBe(
       "Bergen bus"
     );
+
+    // A bus without a campus matches a preview without one.
+    db.update(G, "g-bus2", { campus_id: null });
+    expect((await preview("g-bus2", null)).buses.out?.name).toBe("Bus 2");
+    expect((await preview("g-bus2", "1")).buses.out).toBeNull();
+
+    // The preview follows the students' rule: no bus before the lists are
+    // published, or with Travel off (ruling R9).
+    const noBus = { home: null, out: null, published: false };
+    db.update(E, "be1", { bus_lists_published_at: null });
+    expect((await preview("g-bus1")).buses).toEqual(noBus);
+    db.update(E, "be1", {
+      bus_lists_published_at: "2027-01-10T12:00:00.000Z",
+      travel_enabled: false,
+    });
+    expect((await preview("g-bus1")).buses).toEqual(noBus);
   });
 
   it("refuses a participant of another big event", async () => {

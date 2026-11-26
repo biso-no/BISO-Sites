@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const { sanitizeInfoHtml } = await import("./info-html");
+const { safeLinkUrl, safeWebUrl, sanitizeInfoHtml } = await import(
+  "./info-html"
+);
 
 /** What the admin's `DescriptionBlockEditor` writes for an info page. */
 const EDITOR_HTML = [
@@ -140,5 +142,40 @@ describe("sanitizeInfoHtml", () => {
 
   it("empty input stays empty", () => {
     expect(sanitizeInfoHtml("")).toBe("");
+  });
+});
+
+describe("safeLinkUrl and safeWebUrl", () => {
+  it("links take http(s), mailto and tel; maps links take http(s) only", () => {
+    const values = [
+      " https://maps.example/a ",
+      "http://maps.example/b",
+      "mailto:post@biso.no",
+      "tel:+4790000000",
+      "javascript:alert(1)",
+      "/relative",
+      "",
+      null,
+    ];
+    expect(values.map(safeLinkUrl)).toEqual([
+      "https://maps.example/a",
+      "http://maps.example/b",
+      "mailto:post@biso.no",
+      "tel:+4790000000",
+      null,
+      null,
+      null,
+      null,
+    ]);
+    expect(values.map(safeWebUrl)).toEqual([
+      "https://maps.example/a",
+      "http://maps.example/b",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 });

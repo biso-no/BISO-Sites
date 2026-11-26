@@ -11,6 +11,7 @@ import sanitizeHtml, { type IOptions, type Transformer } from "sanitize-html";
  */
 
 const LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
+const WEB_PROTOCOLS = new Set(["http:", "https:"]);
 const MEDIA_PROTOCOLS = new Set(["https:"]);
 const MEDIA_TAGS = new Set(["img", "video", "audio"]);
 /**
@@ -53,11 +54,16 @@ function withProtocol(
 
 /**
  * `value` when it is a link C3 allows (http(s), mailto, tel), else null: the
- * rule for the view's links and maps links too, since a page uses them as
- * an `href`.
+ * rule for the view's links blocks too, since a page uses them as an `href`
+ * (ruling R11).
  */
 export function safeLinkUrl(value: string | null | undefined): string | null {
   return withProtocol(value?.trim(), LINK_PROTOCOLS) ?? null;
+}
+
+/** `value` when it is an http(s) URL, else null: maps links (ruling R11). */
+export function safeWebUrl(value: string | null | undefined): string | null {
+  return withProtocol(value?.trim(), WEB_PROTOCOLS) ?? null;
 }
 
 /**

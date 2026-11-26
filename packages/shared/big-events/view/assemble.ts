@@ -17,7 +17,7 @@ import type {
   BigEventParticipantRow,
   BigEventRow,
 } from "../types";
-import { safeLinkUrl, sanitizeInfoHtml } from "./info-html";
+import { safeLinkUrl, safeWebUrl, sanitizeInfoHtml } from "./info-html";
 import type { ProgrammeItemView } from "./programme";
 import { type BusView, type ParticipantView, pickText } from "./types";
 
@@ -57,7 +57,7 @@ export function busView(bus: BigEventGroupRow, leg: GroupLeg): BusView {
     contactName: present(bus.contact_name),
     contactPhone: present(bus.contact_phone),
     departsAt: (home ? bus.home_departs_at : bus.out_departs_at) ?? null,
-    mapsUrl: safeLinkUrl(home ? bus.home_maps_url : bus.out_maps_url),
+    mapsUrl: safeWebUrl(home ? bus.home_maps_url : bus.out_maps_url),
     meetingPoint: present(
       home ? bus.home_meeting_point : bus.out_meeting_point
     ),
