@@ -64,7 +64,8 @@
       "participants": "Deltakere",
       "groups": "Grupper",
       "settings": "Innstillinger",
-      "messages": "Meldinger"
+      "messages": "Meldinger",
+      "content": "Innhold"
     },
     "participants": {
       "reach": {
@@ -772,6 +773,119 @@
       "languages": {
         "no": "Norsk",
         "en": "Engelsk"
+      }
+    },
+    "content": {
+      "sections": {
+        "programme": "Program",
+        "checklist": "Før du drar",
+        "info": "Praktisk info",
+        "contact": "Kontakter",
+        "link": "Lenker",
+        "updates": "Oppdateringer"
+      },
+      "help": {
+        "programme": "Hva som skjer når. Deltakerne ser hva som skjer nå og hva som kommer etterpå.",
+        "checklist": "Det deltakerne må ordne før de drar.",
+        "info": "Sider med praktisk informasjon, for eksempel pakkeliste eller husregler.",
+        "contact": "Folk deltakerne kan ringe eller sende e-post til under turen.",
+        "link": "Nettsider, skjemaer eller annet deltakerne kan trenge."
+      },
+      "add": {
+        "programme": "Legg til programpunkt",
+        "checklist": "Legg til punkt",
+        "info": "Legg til side",
+        "contact": "Legg til kontakt",
+        "link": "Legg til lenke"
+      },
+      "edit": {
+        "programme": "Endre programpunkt",
+        "checklist": "Endre punkt",
+        "info": "Endre side",
+        "contact": "Endre kontakt",
+        "link": "Endre lenke"
+      },
+      "empty": {
+        "programme": "Ingenting i programmet ennå.",
+        "checklist": "Ingen egne punkter ennå.",
+        "info": "Ingen sider ennå.",
+        "contact": "Ingen kontakter ennå.",
+        "link": "Ingen lenker ennå."
+      },
+      "updates": "Oppdateringer er meldingene du sender fra Meldinger-fanen.",
+      "openMessages": "Åpne Meldinger-fanen",
+      "untitled": "Uten tittel",
+      "emergency": "Nødkontakt",
+      "actions": {
+        "edit": "Endre {name}",
+        "delete": "Slett {name}",
+        "up": "Flytt {name} opp",
+        "down": "Flytt {name} ned"
+      },
+      "auto": {
+        "title": "Automatiske punkter",
+        "ticket": "Billett koblet til appen",
+        "ticketHelp": "Krysses av av seg selv når studenten har koblet billetten sin til BISO-appen.",
+        "membership": "Gyldig medlemskap",
+        "membershipHelp": "Krysses av av seg selv når studenten har gyldig BISO-medlemskap.",
+        "on": "På",
+        "off": "Av"
+      },
+      "dialog": {
+        "writeIn": "Skriv på norsk. Vi fyller inn engelsk for deg.",
+        "otherLanguage": "Annet språk: engelsk",
+        "otherField": "{field} på engelsk",
+        "autoTranslated": "Automatisk oversatt",
+        "autoHelp": "Vi fyller inn det andre språket for deg. Endrer du det selv, lar vi det være.",
+        "add": "Legg til",
+        "save": "Lagre endringer",
+        "added": "Lagt til",
+        "saved": "Endringene er lagret",
+        "fields": {
+          "starts": "Starter",
+          "ends": "Slutter",
+          "endsHelp": "Valgfritt. La stå tomt hvis det ikke har fast slutt.",
+          "date": "dato",
+          "time": "klokkeslett",
+          "title": "Tittel",
+          "place": "Sted",
+          "note": "Merknad",
+          "task": "Hva de må gjøre",
+          "body": "Tekst",
+          "bodyPlaceholder": "Skriv siden her …",
+          "name": "Navn",
+          "role": "Rolle",
+          "roleHelp": "For eksempel bussansvarlig eller turleder.",
+          "phone": "Telefon",
+          "email": "E-post",
+          "emergency": "Nødkontakt",
+          "emergencyHelp": "Merkes som den man ringer hvis noe alvorlig skjer.",
+          "label": "Lenketekst",
+          "labelHelp": "La stå tomt for å vise nettadressen.",
+          "url": "Nettadresse",
+          "urlHelp": "For eksempel https://biso.no"
+        },
+        "errors": {
+          "required": "Fyll inn dette.",
+          "tooLong": "Dette er for langt.",
+          "starts_at": "Velg dato og klokkeslett for start.",
+          "ends_at": "Velg en slutt etter start, eller la begge feltene for slutt stå tomme.",
+          "body": "Teksten er for lang. Del den i to sider.",
+          "email": "Skriv en hel e-postadresse, som ola@biso.no, eller la feltet stå tomt.",
+          "url": "Skriv en hel nettadresse, som https://biso.no."
+        }
+      },
+      "refusals": {
+        "no_access": "Du kan ikke endre innholdet i dette store arrangementet.",
+        "invalid": "Noe i skjemaet stemmer ikke. Sjekk feltene og prøv igjen.",
+        "not_found": "Dette finnes ikke lenger. Noen kan ha slettet det. Last inn siden på nytt.",
+        "failed": "Det gikk ikke å lagre. Prøv igjen, eller last inn siden på nytt."
+      },
+      "deleteDialog": {
+        "title": "Slette {name}?",
+        "description": "Deltakerne ser det ikke lenger.",
+        "confirm": "Slett",
+        "deleted": "Slettet"
       }
     }
   },

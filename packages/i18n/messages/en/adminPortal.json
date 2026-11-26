@@ -64,7 +64,8 @@
       "participants": "Participants",
       "groups": "Groups",
       "settings": "Settings",
-      "messages": "Messages"
+      "messages": "Messages",
+      "content": "Content"
     },
     "participants": {
       "reach": {
@@ -772,6 +773,119 @@
       "languages": {
         "no": "Norwegian",
         "en": "English"
+      }
+    },
+    "content": {
+      "sections": {
+        "programme": "Programme",
+        "checklist": "Before you go",
+        "info": "Practical info",
+        "contact": "Contacts",
+        "link": "Links",
+        "updates": "Updates"
+      },
+      "help": {
+        "programme": "What happens when. Participants see what's on now and what's next.",
+        "checklist": "What participants need to sort out before they go.",
+        "info": "Pages with practical information, such as what to pack or house rules.",
+        "contact": "People participants can call or email during the trip.",
+        "link": "Web pages, forms or anything else participants may need."
+      },
+      "add": {
+        "programme": "Add programme item",
+        "checklist": "Add item",
+        "info": "Add page",
+        "contact": "Add contact",
+        "link": "Add link"
+      },
+      "edit": {
+        "programme": "Edit programme item",
+        "checklist": "Edit item",
+        "info": "Edit page",
+        "contact": "Edit contact",
+        "link": "Edit link"
+      },
+      "empty": {
+        "programme": "Nothing in the programme yet.",
+        "checklist": "No items of your own yet.",
+        "info": "No pages yet.",
+        "contact": "No contacts yet.",
+        "link": "No links yet."
+      },
+      "updates": "Updates are the messages you send from the Messages tab.",
+      "openMessages": "Open the Messages tab",
+      "untitled": "Untitled",
+      "emergency": "Emergency",
+      "actions": {
+        "edit": "Edit {name}",
+        "delete": "Delete {name}",
+        "up": "Move {name} up",
+        "down": "Move {name} down"
+      },
+      "auto": {
+        "title": "Automatic items",
+        "ticket": "Ticket connected to the app",
+        "ticketHelp": "Ticks itself when the student has connected their ticket to the BISO app.",
+        "membership": "Valid membership",
+        "membershipHelp": "Ticks itself when the student has a valid BISO membership.",
+        "on": "On",
+        "off": "Off"
+      },
+      "dialog": {
+        "writeIn": "Write in English. We fill in the Norwegian for you.",
+        "otherLanguage": "Other language: Norwegian",
+        "otherField": "{field} in Norwegian",
+        "autoTranslated": "Automatically translated",
+        "autoHelp": "We fill the other language for you. If you change it by hand, we leave it alone.",
+        "add": "Add",
+        "save": "Save changes",
+        "added": "Added",
+        "saved": "Changes saved",
+        "fields": {
+          "starts": "Starts",
+          "ends": "Ends",
+          "endsHelp": "Optional. Leave empty if it has no set end.",
+          "date": "date",
+          "time": "time",
+          "title": "Title",
+          "place": "Place",
+          "note": "Note",
+          "task": "What they need to do",
+          "body": "Text",
+          "bodyPlaceholder": "Write the page here…",
+          "name": "Name",
+          "role": "Role",
+          "roleHelp": "For example Bus leader or Trip lead.",
+          "phone": "Phone",
+          "email": "Email",
+          "emergency": "Emergency contact",
+          "emergencyHelp": "Marked as the one to call if something serious happens.",
+          "label": "Link text",
+          "labelHelp": "Leave empty to show the web address.",
+          "url": "Web address",
+          "urlHelp": "For example https://biso.no"
+        },
+        "errors": {
+          "required": "Fill this in.",
+          "tooLong": "This is too long.",
+          "starts_at": "Choose a start date and time.",
+          "ends_at": "Choose an end after the start, or leave both end fields empty.",
+          "body": "The text is too long. Split it into two pages.",
+          "email": "Write a whole email address, like ola@biso.no, or leave it empty.",
+          "url": "Write a whole web address, like https://biso.no."
+        }
+      },
+      "refusals": {
+        "no_access": "You can't change the content of this big event.",
+        "invalid": "Something in the form isn't right. Check the fields and try again.",
+        "not_found": "This item is gone. Someone may have deleted it. Reload the page.",
+        "failed": "Couldn't save. Try again, or reload the page."
+      },
+      "deleteDialog": {
+        "title": "Delete {name}?",
+        "description": "Participants won't see it any more.",
+        "confirm": "Delete",
+        "deleted": "Deleted"
       }
     }
   },

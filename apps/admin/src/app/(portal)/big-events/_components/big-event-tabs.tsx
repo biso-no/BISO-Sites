@@ -7,6 +7,7 @@ import { STUDIO } from "../../_components/studio";
 interface BigEventTabsProps {
   bigEventId: string;
   labels: {
+    content: string;
     groups: string;
     messages: string;
     participants: string;
@@ -19,6 +20,7 @@ interface BigEventTabsProps {
 const TABS = [
   { key: "participants" as const, segment: "participants", settings: false },
   { key: "groups" as const, segment: "groups", settings: false },
+  { key: "content" as const, segment: "content", settings: false },
   { key: "messages" as const, segment: "messages", settings: false },
   { key: "settings" as const, segment: "settings", settings: true },
 ];
