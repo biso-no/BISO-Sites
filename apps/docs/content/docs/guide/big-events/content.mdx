@@ -89,8 +89,8 @@ If the membership has not been checked, the item stays unticked. See [Membership
 
 **Forhåndsvisning** (Preview) shows the student's screen in a phone frame, as it looks for the person and the moment you choose. It reads your saved content, and updates after each change.
 
-- **Forhåndsvis som** (Preview as): choose a person, or **Noen på** (Someone on) one of the buses. Use **Finn en deltaker** (Find a participant) to search by name. You can only choose people and buses you may see. The list holds the first 200 people, and says **Bare de første 200 personene vises her.** (Only the first 200 people are listed here.) when there are more. Campus admins see their own campus.
-- **Når** (When): the slider moves the clock from two weeks before the start to a week after the end. The buttons jump to **Før** (Before), **Under** (During), **Hjemreise** (Going home) and **Etter** (After). **Hjemreise** works once there is a bus home with a departure time. Use it to check each stage of the trip.
+- **Forhåndsvis som** (Preview as): choose a person, or **Noen på** (Someone on) one of the buses. Use **Finn en deltaker** (Find a participant) to search by name. You can only choose people and buses you may see. The list holds the first 200 people, and says **Bare de første 200 personene vises her.** (Only the first 200 people are listed here.) when there are more. For a campus admin, roommates and buddy-group members from other campuses show as **En fra en annen campus** (Someone from another campus), and the count stays the same. That is the preview's privacy rule. Students see the real names.
+- **Når** (When): the slider moves the clock from two weeks before the start to a week after the end. The buttons jump to **Før** (Before), **Under** (During), **Hjemreise** (Going home) and **Etter** (After). **Hjemreise** works once there is a bus home with a departure time. **Under** is not available for a trip where the day the bus home leaves is the only day to choose, for example a one-day trip whose bus home leaves that same day. Use it to check each stage of the trip.
 - **Språk** (Language): **Norsk** or **English**. It starts in your admin language.
 
 Buses show in the preview only once the bus lists are published and **Reise (busser)** (Travel (buses)) is on. That is the same rule as for students. Until then the preview says **Studentene ser bussen sin når busslistene er publisert.** (Students see their bus once the bus lists are published.) See [Buses and groups](/guide/big-events/buses-and-groups).
@@ -107,25 +107,25 @@ Buses show in the preview only once the bus lists are published and **Reise (bus
 
 ## What the student sees
 
-Students open **biso.no/big-events/** followed by the event's name in the address. Message emails link there, and so does the page that says **Nå er du koblet til!** (You're connected!). The page is read-only, and signed in with a BI account. It follows the language of biso.no.
+Students open **biso.no/big-events/** followed by the event's name in the address. Message emails link there, and so does the page that says **Nå er du koblet til!** (You're connected!). The page is read-only, and students must sign in to see it. It follows the language of biso.no. Anyone signed in with an account that is on the list sees their trip, even if it isn't a BI account. A student who isn't on the list and signed in with an account that isn't a BI account is told **Du er logget inn med en konto som ikke er BI-kontoen din. Logg inn med BI-kontoen din for å se turen din.** (You're signed in with an account that isn't your BI account. Sign in with your BI account to see your trip.)
 
 What shows depends on where the person is in the trip, in Oslo days:
 
 | When | What shows |
 |---|---|
-| **Before** the start | The countdown, for example "3 dager igjen" (3 days to go). Their bus out, their room, the **Siste oppdatering** (Latest update), and **Før du drar** (Before you go), then the rest. |
+| **Before** the start | The countdown, for example "3 dager igjen" (3 days to go), or **Starter i dag** (Starts today) on the day itself. Their bus out, their room, the **Siste oppdatering** (Latest update), and **Før du drar** (Before you go), then the rest. |
 | **During** the trip | **Viktig** (Important) updates pinned on top. Then **Nå** (Now) and **Neste** (Next), and **I dag** (Today)'s programme. |
 | **The day of the bus home** | **Bussen din hjem** (Your bus home) first, then today's programme and the updates. |
 | **After** the trip | **Takk for at du var med!** (Thanks for coming!) and the links, for 7 days after the end. |
 | Later | The page says **Turen er over** (This trip is over). |
 
-Important updates stay pinned until the big event ends or you unpin them.
+Bus cards show only after the bus lists are published and **Reise (busser)** (Travel (buses)) is on, and only for the student's own campus. The programme, info pages, contacts and links you write all appear on the page. A contact marked as an emergency contact shows **Nødkontakt** (Emergency). Important updates stay pinned until the big event ends or you unpin them.
 
 A few more things to know:
 
 - Someone who is signed in but not on the list sees **Du står ikke på listen for dette arrangementet** (You're not on the list for this event) with **Koble til billetten din** (Connect your ticket), which leads to a page for getting a new connect link.
 - A student who isn't signed in is asked to sign in with their BI account.
-- Other participants never show by name, except the roommates under **Sammen med** (With) and the members of the student's buddy group (**Faddergruppe**).
+- Other participants never show by name, except the roommates under **Sammen med** (With) and the members of the student's buddy group (**Faddergruppe**), who appear by name on the **Gruppene dine** (Your groups) card.
 - The page is kept out of search engines.
 - **Åpne i appen** (Open in the app) is hidden for now. It shows on phones only after a global admin turns on **Big events: open in the app** under **Funksjonsbrytere** (Feature flags). Don't turn it on until the app version with the trip screen is in the stores. See [System settings](/guide/access-and-settings/system-settings).
 
