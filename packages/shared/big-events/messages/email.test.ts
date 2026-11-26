@@ -10,6 +10,7 @@ const base = {
   names: null,
   titleEn: "Hello",
   titleNo: "Hei",
+  tripUrl: "https://biso.no/big-events/wg-2027",
   vars: { en: { first_name: "Kari" }, no: { first_name: "Kari" } },
 } as const;
 
@@ -37,5 +38,19 @@ describe("buildMessageEmail", () => {
       locale: "en",
     });
     expect(text).toContain("on Vinterlekene in BISO.");
+  });
+
+  it("message emails link to the trip page in each language", () => {
+    const both = buildMessageEmail(base);
+    expect(both.html).toContain('href="https://biso.no/big-events/wg-2027"');
+    expect(both.text).toContain(
+      "Se turen din: https://biso.no/big-events/wg-2027"
+    );
+    expect(both.text).toContain(
+      "See your trip: https://biso.no/big-events/wg-2027"
+    );
+    const one = buildMessageEmail({ ...base, locale: "en" });
+    expect(one.text).toContain("See your trip:");
+    expect(one.text).not.toContain("Se turen din");
   });
 });
