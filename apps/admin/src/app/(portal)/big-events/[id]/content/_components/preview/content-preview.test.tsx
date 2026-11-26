@@ -278,7 +278,7 @@ describe("ContentPreview", () => {
       findButton(container, "Going home").hasAttribute("disabled")
     ).toBeTrue();
     expect(container.textContent).toContain(
-      "“Going home” shows once there is a bus home with a departure time."
+      "“Going home” needs published bus lists, Travel (buses) turned on and a bus home with a departure time."
     );
   });
 

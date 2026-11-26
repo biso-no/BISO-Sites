@@ -246,7 +246,7 @@ describe("ContentTab", () => {
     expect(text).toContain("Kari Nordmann");
     expect(text).toContain("Emergency");
     expect(text).toContain("Ticket connected to the app");
-    expect(text).toContain("Valid membership");
+    expect(text).toContain("Membership valid");
     // No add, edit, delete, move or switches.
     expect(
       findElements(container, (element) => element.tagName === "BUTTON")

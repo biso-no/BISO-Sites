@@ -825,9 +825,9 @@
       "auto": {
         "title": "Automatiske punkter",
         "ticket": "Billett koblet til appen",
-        "ticketHelp": "Krysses av av seg selv når studenten har koblet billetten sin til BISO-appen.",
+        "ticketHelp": "Krysses av automatisk når studenten har koblet billetten til BI-kontoen sin. Appen trengs ikke for det.",
         "membership": "Gyldig medlemskap",
-        "membershipHelp": "Krysses av av seg selv når studenten har gyldig BISO-medlemskap.",
+        "membershipHelp": "Krysses av automatisk når studenten har gyldig BISO-medlemskap.",
         "on": "På",
         "off": "Av"
       },
@@ -905,7 +905,7 @@
           "going_home": "Hjemreise",
           "after": "Etter"
         },
-        "noGoingHome": "«Hjemreise» vises når det finnes en buss hjem med avreisetid.",
+        "noGoingHome": "«Hjemreise» trenger publiserte busslister, at Reise (busser) er slått på, og en buss hjem med avreisetid. Når du forhåndsviser en person, må personen også ha sin egen plass på en buss hjem.",
         "language": "Språk",
         "languages": {
           "no": "Norsk",

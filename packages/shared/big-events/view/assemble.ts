@@ -23,7 +23,11 @@ import { type BusView, type ParticipantView, pickText } from "./types";
 
 type Locale = "no" | "en";
 
-const AUTO_CHECKLIST = {
+/**
+ * The automatic checklist items as students read them (C7). The admin's
+ * switches use the same words (an admin test checks).
+ */
+export const AUTO_CHECKLIST = {
   membership: { en: "Membership valid", no: "Gyldig medlemskap" },
   ticket: { en: "Ticket connected to the app", no: "Billett koblet til appen" },
 } as const;

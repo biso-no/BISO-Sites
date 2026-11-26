@@ -74,12 +74,12 @@ Write in your own language. The window says, for example, **Skriv på norsk. Vi 
 
 ## The automatic checklist items
 
-Above your own items, **Automatiske punkter** (Automatic items) has two switches. Each puts an item on every participant's checklist, and the item ticks itself:
+Above your own items, **Automatiske punkter** (Automatic items) has two switches. Each puts an item on every participant's checklist, with the same words as the switch, and the item ticks automatically:
 
 | Switch | Ticks when |
 |---|---|
-| **Billett koblet til appen** (Ticket connected to the app) | The student has connected their ticket to their account. See [Import people and connect tickets](/guide/big-events/import-and-connect). |
-| **Gyldig medlemskap** (Valid membership) | The student has a valid BISO membership. |
+| **Billett koblet til appen** (Ticket connected to the app) | The student has connected their ticket to their BI account. They don't need the app for it. See [Import people and connect tickets](/guide/big-events/import-and-connect). |
+| **Gyldig medlemskap** (Membership valid) | The student has a valid BISO membership. |
 
 Both are on until you switch them off. A switch changes at once and only changes that item. Items you write yourself under **Før du drar** (Before you go) are plain lines with no tick.
 
@@ -89,8 +89,8 @@ If the membership has not been checked, the item stays unticked. See [Membership
 
 **Forhåndsvisning** (Preview) shows the student's screen in a phone frame, as it looks for the person and the moment you choose. It reads your saved content, and updates after each change.
 
-- **Forhåndsvis som** (Preview as): choose a person, or **Noen på** (Someone on) one of the buses. Use **Finn en deltaker** (Find a participant) to search by name. You can only choose people and buses you may see. The list holds the first 200 people, and says **Bare de første 200 personene vises her.** (Only the first 200 people are listed here.) when there are more. For a campus admin, roommates and buddy-group members from other campuses show as **En fra en annen campus** (Someone from another campus), and the count stays the same. That is the preview's privacy rule. Students see the real names.
-- **Når** (When): the slider moves the clock from two weeks before the start to a week after the end. The buttons jump to **Før** (Before), **Under** (During), **Hjemreise** (Going home) and **Etter** (After). **Hjemreise** works once there is a bus home with a departure time. **Under** is not available for a trip where the day the bus home leaves is the only day to choose, for example a one-day trip whose bus home leaves that same day. Use it to check each stage of the trip.
+- **Forhåndsvis som** (Preview as): choose a person, or **Noen på** (Someone on) one of the buses. Use **Finn en deltaker** (Find a participant) to search by name. You can only choose people and buses you may see, and the search finds every one of those people. For a campus admin, roommates and buddy-group members from other campuses show as **En fra en annen campus** (Someone from another campus), and the count stays the same. That is the preview's privacy rule. Students see the real names.
+- **Når** (When): the slider moves the clock from two weeks before the start to a week after the end. The buttons jump to **Før** (Before), **Under** (During), **Hjemreise** (Going home) and **Etter** (After). **Hjemreise** needs published bus lists, **Reise (busser)** (Travel (buses)) turned on and a bus home with a departure time. When you preview a person, they also need their own seat on a bus home. Until then the button is off and the preview says what it needs. **Under** is not available for a trip where the day the bus home leaves is the only day to choose, for example a one-day trip whose bus home leaves that same day. Use it to check each stage of the trip.
 - **Språk** (Language): **Norsk** or **English**. It starts in your admin language.
 
 Buses show in the preview only once the bus lists are published and **Reise (busser)** (Travel (buses)) is on. That is the same rule as for students. Until then the preview says **Studentene ser bussen sin når busslistene er publisert.** (Students see their bus once the bus lists are published.) See [Buses and groups](/guide/big-events/buses-and-groups).
@@ -107,7 +107,9 @@ Buses show in the preview only once the bus lists are published and **Reise (bus
 
 ## What the student sees
 
-Students open **biso.no/big-events/** followed by the event's name in the address. Message emails link there, and so does the page that says **Nå er du koblet til!** (You're connected!). The page is read-only, and students must sign in to see it. It follows the language of biso.no. Anyone signed in with an account that is on the list sees their trip, even if it isn't a BI account. A student who isn't on the list and signed in with an account that isn't a BI account is told **Du er logget inn med en konto som ikke er BI-kontoen din. Logg inn med BI-kontoen din for å se turen din.** (You're signed in with an account that isn't your BI account. Sign in with your BI account to see your trip.)
+Students open **biso.no/big-events/** followed by the event's name in the address. Message emails link there, and so does the page that says **Nå er du koblet til!** (You're connected!). The page is headed **Turen din** (Your trip). The page is read-only, and students must sign in to see it. It follows the language of biso.no. Anyone signed in with an account that is on the list sees their trip, even if it isn't a BI account. A student who isn't on the list and signed in with an account that isn't a BI account is told **Du er logget inn med en konto som ikke er BI-kontoen din. Logg inn med BI-kontoen din for å se turen din.** (You're signed in with an account that isn't your BI account. Sign in with your BI account to see your trip.)
+
+A big event without **Reise (busser)** (Travel (buses)), such as a buddy week, is not called a trip. Its page is headed with the event's name, and says **Arrangementet er over** (This event is over) instead of **Turen er over** (This trip is over). The button in message emails and on the connected page says **Se arrangementssiden** (See the event page) instead of **Se turen din** (See your trip).
 
 What shows depends on where the person is in the trip, in Oslo days:
 
@@ -117,17 +119,18 @@ What shows depends on where the person is in the trip, in Oslo days:
 | **During** the trip | **Viktig** (Important) updates pinned on top. Then **Nå** (Now) and **Neste** (Next), and **I dag** (Today)'s programme. |
 | **The day of the bus home** | **Bussen din hjem** (Your bus home) first, then today's programme and the updates. |
 | **After** the trip | **Takk for at du var med!** (Thanks for coming!) and the links, for 7 days after the end. |
-| Later | The page says **Turen er over** (This trip is over). |
+| Later | The page says **Turen er over** (This trip is over), or **Arrangementet er over** (This event is over) without travel. |
 
 Bus cards show only after the bus lists are published and **Reise (busser)** (Travel (buses)) is on, and only for the student's own campus. The programme, info pages, contacts and links you write all appear on the page. A contact marked as an emergency contact shows **Nødkontakt** (Emergency). Important updates stay pinned until the big event ends or you unpin them.
 
 A few more things to know:
 
-- Someone who is signed in but not on the list sees **Du står ikke på listen for dette arrangementet** (You're not on the list for this event) with **Koble til billetten din** (Connect your ticket), which leads to a page for getting a new connect link.
+- Someone signed in with a BI account that has no ticket connected sees **Ingen billett er koblet til denne kontoen** (No ticket is connected to this account). That covers people who aren't on the list and people who haven't connected their ticket yet, which is most people who follow a message email. The page tells them to use the link in the email about the event, or to ask for it again, and **Koble til billetten din** (Connect your ticket) leads to a page for getting a new connect link. An account that isn't a BI account gets the sign-in message above instead.
 - A student who isn't signed in is asked to sign in with their BI account.
-- Other participants never show by name, except the roommates under **Sammen med** (With) and the members of the student's buddy group (**Faddergruppe**), who appear by name on the **Gruppene dine** (Your groups) card.
+- The room card is headed **Rommet ditt** (Your room), with **Rom** (Room) and the number once you set one. It never shows the room's own name, because rooms from a ticket import are named after the buyer.
+- Other people show by name in only three places: roommates under **Sammen med** (With) on the room card, members of the student's buddy group (**Faddergruppe**) on the **Gruppene dine** (Your groups) card, and the bus contact, with their phone number, on the bus card. Teams show by their name only.
 - The page is kept out of search engines.
-- **Åpne i appen** (Open in the app) is hidden for now. It shows on phones only after a global admin turns on **Big events: open in the app** under **Funksjonsbrytere** (Feature flags). Don't turn it on until the app version with the trip screen is in the stores. See [System settings](/guide/access-and-settings/system-settings).
+- **Åpne i appen** (Open in the app) is hidden for now. It shows on phones only after a global admin turns on **Big events: open in the app** under **Funksjonsbrytere** (Feature flags). Under it are the **Last ned BISO-appen** (Get the BISO app) store buttons, so a phone without the app can get it. Don't turn it on until the app version with the trip screen is in the stores. See [System settings](/guide/access-and-settings/system-settings).
 
 ## Common mistakes
 

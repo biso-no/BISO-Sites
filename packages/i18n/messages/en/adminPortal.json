@@ -825,9 +825,9 @@
       "auto": {
         "title": "Automatic items",
         "ticket": "Ticket connected to the app",
-        "ticketHelp": "Ticks itself when the student has connected their ticket to the BISO app.",
-        "membership": "Valid membership",
-        "membershipHelp": "Ticks itself when the student has a valid BISO membership.",
+        "ticketHelp": "Ticks automatically when the student has connected their ticket to their BI account. They don't need the app for it.",
+        "membership": "Membership valid",
+        "membershipHelp": "Ticks automatically when the student has a valid BISO membership.",
         "on": "On",
         "off": "Off"
       },
@@ -905,7 +905,7 @@
           "going_home": "Going home",
           "after": "After"
         },
-        "noGoingHome": "“Going home” shows once there is a bus home with a departure time.",
+        "noGoingHome": "“Going home” needs published bus lists, Travel (buses) turned on and a bus home with a departure time. When you preview a person, they also need their own seat on a bus home.",
         "language": "Language",
         "languages": {
           "no": "Norsk",
