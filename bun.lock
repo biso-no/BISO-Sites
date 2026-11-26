@@ -500,6 +500,7 @@
         "@radix-ui/react-toggle-group": "catalog:",
         "@radix-ui/react-toolbar": "catalog:",
         "@radix-ui/react-tooltip": "catalog:",
+        "@repo/shared": "workspace:*",
         "@types/lodash": "^4.17.24",
         "@udecode/cn": "catalog:",
         "ai": "catalog:",

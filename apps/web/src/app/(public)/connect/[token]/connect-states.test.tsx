@@ -31,3 +31,16 @@ test("a link that doesn't work offers a new one", () => {
   expect(html).toContain('href="/connect/help"');
   expect(html).toContain("bigEvents.connect.invalid.cta");
 });
+
+test("a connected ticket links to the trip page, and not into the app yet", () => {
+  const html = render({
+    eventName: "Winter Games 2027",
+    slug: "winter-games-2027",
+    state: "connected",
+  });
+  expect(html).toContain("bigEvents.connect.connected.title");
+  expect(html).toContain('href="/big-events/winter-games-2027"');
+  expect(html).toContain("bigEvents.connect.connected.seeTrip");
+  // Ruling R32 (Stage 1): no "Open in the app" on this page.
+  expect(html).not.toContain("/app/big-events/");
+});
