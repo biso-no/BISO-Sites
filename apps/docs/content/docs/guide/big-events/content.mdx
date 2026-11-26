@@ -1,0 +1,138 @@
+---
+title: Write the event page content
+description: How to fill in a big event's programme, checklist, info pages, contacts and links, check them in the preview, and what students see on the trip page.
+who: Global admins, members of the board that runs the big event, and campus admins for a big event on their own campus. Others with access can look but not change.
+covers:
+  - apps/admin/src/app/(portal)/big-events/[id]/content/**
+  - apps/admin/src/app/(portal)/_actions/big-event-content.ts
+  - apps/admin/src/lib/big-events/content/**
+  - apps/web/src/app/(public)/big-events/[slug]/**
+  - apps/web/src/lib/big-events/trip.ts
+  - packages/ui/components/big-event-screen/**
+  - packages/shared/big-events/view/**
+---
+
+<BeforeYouStart>
+
+## Before you start
+
+- The big event exists. See [How big events work](/guide/big-events).
+- You can change the content only if you can change the big event's settings: global admins, the board that runs the big event, and campus admins for a big event on their own campus. Everyone else with access to the big event sees the same tab read-only, with no buttons and no switches.
+- The screens follow your admin language. Each label is given in Norwegian first, with the English in brackets.
+
+</BeforeYouStart>
+
+Open the big event and go to **Innhold** (Content). This is what students see on their trip page. The editor is on the left and **Forhåndsvisning** (Preview) is on the right. On a narrow screen the preview is behind **Vis forhåndsvisning** (Show preview).
+
+## The sections
+
+The tab has five sections, each with its own add button. There is also a note that **Oppdateringer er meldingene du sender fra Meldinger-fanen.** (Updates are the messages you send from the Messages tab.) It links to **Åpne Meldinger-fanen** (Open the Messages tab). Updates have no section of their own.
+
+| Section | What it is | Add button |
+|---|---|---|
+| **Program** (Programme) | What happens when. Participants see what's on now and what's next. | **Legg til programpunkt** (Add programme item) |
+| **Før du drar** (Before you go) | What participants need to sort out before they go. | **Legg til punkt** (Add item) |
+| **Praktisk info** (Practical info) | Pages with practical information, such as what to pack or house rules. | **Legg til side** (Add page) |
+| **Kontakter** (Contacts) | People participants can call or email during the trip. | **Legg til kontakt** (Add contact) |
+| **Lenker** (Links) | Web pages, forms or anything else participants may need. | **Legg til lenke** (Add link) |
+
+Every item has **Endre** (Edit) and **Slett** (Delete) buttons. Delete asks you to confirm first. Checklist items, info pages, contacts and links also have move up and down buttons, so you set their order by hand. Programme items have no move buttons: they sort by time.
+
+## Add or change an item
+
+<Steps>
+<Step title="Choose the add button, or Edit on an item">
+
+A window opens. The fields depend on the section.
+
+</Step>
+<Step title="Fill in the fields">
+
+- **Programme:** **Tittel** (Title), **Sted** (Place) and **Merknad** (Note), then **Starter** (Starts) with a date and a time. **Slutter** (Ends) is optional: leave both end fields empty if it has no set end. The times are Oslo time. Participants see the programme grouped by day.
+- **Before you go:** **Hva de må gjøre** (What they need to do).
+- **Practical info:** **Tittel** (Title) and **Tekst** (Text). The text uses the same editor as events, so you can format it and add images. Very long text is refused. Split it into two pages.
+- **Contacts:** **Navn** (Name), **Rolle** (Role), **Telefon** (Phone) and **E-post** (Email). Tick **Nødkontakt** (Emergency contact) for the one to call if something serious happens. It is marked **Nødkontakt** on the contact.
+- **Links:** **Lenketekst** (Link text) and **Nettadresse** (Web address), a whole address such as https://biso.no. Leave the link text empty to show the address itself.
+
+</Step>
+<Step title="Save">
+
+Choose **Legg til** (Add) for a new item, or **Lagre endringer** (Save changes) for an edit. You see **Lagt til** (Added) or **Endringene er lagret** (Changes saved). The preview updates by itself.
+
+</Step>
+</Steps>
+
+### The other language
+
+Write in your own language. The window says, for example, **Skriv på norsk. Vi fyller inn engelsk for deg.** (Write in Norwegian. We fill in English for you.) The other language is under **Annet språk: engelsk** (Other language: English), or the other way round for an English admin.
+
+- We fill in the other language in the background, shortly after you save. You don't have to do anything.
+- Until it is filled in, students who read the other language see the text you wrote.
+- **Automatisk oversatt** (Automatically translated) marks text we filled in. The help text says **Vi fyller inn det andre språket for deg. Endrer du det selv, lar vi det være.** (We fill the other language for you. If you change it by hand, we leave it alone.)
+- Text we filled in is refreshed when you change the first language. If you edit the other language yourself, it is yours from then on, and we never overwrite it.
+- Names, phone numbers, email addresses and web addresses are not translated.
+
+## The automatic checklist items
+
+Above your own items, **Automatiske punkter** (Automatic items) has two switches. Each puts an item on every participant's checklist, and the item ticks itself:
+
+| Switch | Ticks when |
+|---|---|
+| **Billett koblet til appen** (Ticket connected to the app) | The student has connected their ticket to their account. See [Import people and connect tickets](/guide/big-events/import-and-connect). |
+| **Gyldig medlemskap** (Valid membership) | The student has a valid BISO membership. |
+
+Both are on until you switch them off. A switch changes at once and only changes that item. Items you write yourself under **Før du drar** (Before you go) are plain lines with no tick.
+
+If the membership has not been checked, the item stays unticked. See [Membership warning](/guide/big-events/import-and-connect#membership-warning).
+
+## The preview
+
+**Forhåndsvisning** (Preview) shows the student's screen in a phone frame, as it looks for the person and the moment you choose. It reads your saved content, and updates after each change.
+
+- **Forhåndsvis som** (Preview as): choose a person, or **Noen på** (Someone on) one of the buses. Use **Finn en deltaker** (Find a participant) to search by name. You can only choose people and buses you may see. The list holds the first 200 people, and says **Bare de første 200 personene vises her.** (Only the first 200 people are listed here.) when there are more. Campus admins see their own campus.
+- **Når** (When): the slider moves the clock from two weeks before the start to a week after the end. The buttons jump to **Før** (Before), **Under** (During), **Hjemreise** (Going home) and **Etter** (After). **Hjemreise** works once there is a bus home with a departure time. Use it to check each stage of the trip.
+- **Språk** (Language): **Norsk** or **English**. It starts in your admin language.
+
+Buses show in the preview only once the bus lists are published and **Reise (busser)** (Travel (buses)) is on. That is the same rule as for students. Until then the preview says **Studentene ser bussen sin når busslistene er publisert.** (Students see their bus once the bus lists are published.) See [Buses and groups](/guide/big-events/buses-and-groups).
+
+<WhatHappensNext>
+
+## What happens next
+
+- Each change shows on students' trip page the next time they open it.
+- The other language is filled in a short while after you save.
+- Updates you send under **Meldinger** (Messages) show on the trip page too. See [Send messages to participants](/guide/big-events/messages).
+
+</WhatHappensNext>
+
+## What the student sees
+
+Students open **biso.no/big-events/** followed by the event's name in the address. Message emails link there, and so does the page that says **Nå er du koblet til!** (You're connected!). The page is read-only, and signed in with a BI account. It follows the language of biso.no.
+
+What shows depends on where the person is in the trip, in Oslo days:
+
+| When | What shows |
+|---|---|
+| **Before** the start | The countdown, for example "3 dager igjen" (3 days to go). Their bus out, their room, the **Siste oppdatering** (Latest update), and **Før du drar** (Before you go), then the rest. |
+| **During** the trip | **Viktig** (Important) updates pinned on top. Then **Nå** (Now) and **Neste** (Next), and **I dag** (Today)'s programme. |
+| **The day of the bus home** | **Bussen din hjem** (Your bus home) first, then today's programme and the updates. |
+| **After** the trip | **Takk for at du var med!** (Thanks for coming!) and the links, for 7 days after the end. |
+| Later | The page says **Turen er over** (This trip is over). |
+
+Important updates stay pinned until the big event ends or you unpin them.
+
+A few more things to know:
+
+- Someone who is signed in but not on the list sees **Du står ikke på listen for dette arrangementet** (You're not on the list for this event) with **Koble til billetten din** (Connect your ticket), which leads to a page for getting a new connect link.
+- A student who isn't signed in is asked to sign in with their BI account.
+- Other participants never show by name, except the roommates under **Sammen med** (With) and the members of the student's buddy group (**Faddergruppe**).
+- The page is kept out of search engines.
+- **Åpne i appen** (Open in the app) is hidden for now. It shows on phones only after a global admin turns on **Big events: open in the app** under **Funksjonsbrytere** (Feature flags). Don't turn it on until the app version with the trip screen is in the stores. See [System settings](/guide/access-and-settings/system-settings).
+
+## Common mistakes
+
+- Editing the other language by hand and then changing the first one, expecting the other to follow. A language you edited yourself is left alone.
+- Setting a programme time and forgetting it is Oslo time.
+- Looking for updates in the **Innhold** (Content) tab. Updates come from **Meldinger** (Messages).
+- Expecting buses in the preview before the bus lists are published.
+- Adding your own checklist item and expecting it to tick. Only the two automatic items tick.

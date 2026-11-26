@@ -20,6 +20,8 @@ covers:
   - apps/api/src/app/api/events/**
   - apps/api/src/app/api/big-events/**
   - apps/api/src/lib/big-events-request.ts
+  - apps/web/src/app/(public)/app/big-events/**
+  - apps/web/src/lib/big-events/app-link.ts
   - packages/shared/utils/app-versions.ts
   - packages/shared/utils/checkout-return.ts
   - apps/admin/src/app/(portal)/settings/app-versions/**
@@ -82,6 +84,13 @@ The website serves the files that let `https://biso.no` links open the app:
 
 - iOS: `/.well-known/apple-app-site-association`, which `apps/web/next.config.ts` rewrites to `apps/web/src/app/api/aasa/route.ts`. A static copy is in `apps/web/public/.well-known/`.
 - Android: `apps/web/public/.well-known/assetlinks.json`, which lists the SHA-256 fingerprints of the app's signing certificates. Android checks it before it lets a link open the app. If a signing key changes, update the fingerprints.
+
+Big events have two more links:
+
+- `https://biso.no/app/big-events/<slug>` is the app's link for a trip, for links from outside biso.no. A version of the app that knows the path opens the trip. A browser lands on `apps/web/src/app/(public)/app/big-events/[slug]/route.ts`, which answers with a temporary redirect to `/big-events/<slug>`, so the link never gives a 404.
+- `biso://big-event?slug=<slug>` is the app's own link (`bigEventDeepLink` in `packages/shared/big-events/messages/deep-link.ts`). Big event pushes carry it, and so does **Open in the app** on the web trip page. That button uses this link and not the `https` one, because iOS doesn't follow a link to the same domain from a page on it. It shows only on phones, and only while the `big_events_app_screen` feature flag is on. Leave the flag off until an app version with the trip screen is in the stores.
+
+The web trip page at `/big-events/<slug>` (`apps/web/src/app/(public)/big-events/[slug]/`) is the same screen the API's `/api/big-events/<slug>` returns, drawn by `packages/ui/components/big-event-screen/`. The web reads it straight from the database for the signed-in account (`apps/web/src/lib/big-events/trip.ts`), without the API. See [Write the event page content](/guide/big-events/content).
 
 After a Vipps or Stripe payment started in the app, the API's `/api/payment/return` sends the buyer back with a `biso://shop/order` link (`appOrderDeepLink` in `packages/shared/utils/checkout-return.ts`).
 

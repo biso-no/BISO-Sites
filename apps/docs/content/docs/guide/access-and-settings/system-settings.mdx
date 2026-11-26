@@ -67,7 +67,7 @@ The page doesn't check 24SevenOffice, email sending, Stripe or the AI services.
 
 Choose the **Funksjonsbrytere** (Feature flags) tab. The line under the heading reads **Operasjonelle nødbrytere. Slå plattformfunksjoner av eller på — endringer trer i kraft innen ~15 s og logges i revisjonsloggen.** (Operational kill switches. Turn platform features on or off — changes apply within ~15s and are written to the audit log.)
 
-The switches are in three groups: **Refusjoner** (Reimbursements), **Nettbutikkbetaling** (Webshop payments) and **KI** (AI). Each row has an English name and description, and shows **På** (On) or **Av** (Off).
+The switches are in four groups: **Refusjoner** (Reimbursements), **Nettbutikkbetaling** (Webshop payments), **KI** (AI) and **Store arrangementer** (Big events). Each row has an English name and description, and shows **På** (On) or **Av** (Off).
 
 | Switch | Until someone changes it | What it does |
 |---|---|---|
@@ -78,6 +78,8 @@ The switches are in three groups: **Refusjoner** (Reimbursements), **Nettbutikkb
 | **Stripe (card) checkout** | Off | Card payment at checkout. Switch it on only when the developers say Stripe is set up. |
 | **Webshop → Finago ledger posting** | Off | Don't use this switch. Shop posting is switched on and off on the accounting page. See [Switch posting on](/guide/shop/accounting#switch-posting-on). |
 | **Admin AI copilot** | On | The BISO Assistant in the admin. Off: the assistant and its row in quick search are gone for everyone. The sidebar button stays but opens nothing. |
+| **Big events: SMS** | Off | Shows **Send også som SMS** (Also send as SMS) on big event messages. No SMS provider is connected, so nothing is sent by SMS yet. See [SMS](/guide/big-events/messages#sms). |
+| **Big events: open in the app** | Off | Shows **Åpne i appen** (Open in the app) on the trip page students see on the web. Switch it on only when the app version with the trip screen is in the stores. See [Write the event page content](/guide/big-events/content#what-the-student-sees). |
 
 Click a switch to change it. There's no confirmation. It moves at once, and you see **Bryter oppdatert** (Flag updated). If the change couldn't be saved, you see an error, such as **Kunne ikke oppdatere bryter** (Failed to update flag), and the switch moves back.
 
