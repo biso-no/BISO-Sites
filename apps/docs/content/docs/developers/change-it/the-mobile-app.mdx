@@ -18,6 +18,8 @@ covers:
   - apps/api/src/app/api/recruitment/**
   - apps/api/src/app/api/campus/**
   - apps/api/src/app/api/events/**
+  - apps/api/src/app/api/big-events/**
+  - apps/api/src/lib/big-events-request.ts
   - packages/shared/utils/app-versions.ts
   - packages/shared/utils/checkout-return.ts
   - apps/admin/src/app/(portal)/settings/app-versions/**
@@ -60,6 +62,7 @@ Anything that needs a check on the server or a secret goes through `https://api.
 | Recruitment | `/api/recruitment/applications` |
 | Notifications | `/api/notifications/read`, `/api/notifications/clear` |
 | Events | `/api/events/<id>/rsvp`: `GET` for the counts and the student's own answer, `POST` to save or clear the answer |
+| Big events | `/api/big-events`: the student's visible big events for the Home card. `/api/big-events/<slug>`: the student's own trip view. Both take `?locale=no\|en`, else the profile language. `404 not_found` for an unknown, draft or finished big event, `403 not_participant` when the student is not on the list |
 | Units | `/api/campus/<campusId>/<departmentId>/board` |
 | Settings | `/api/config` |
 
