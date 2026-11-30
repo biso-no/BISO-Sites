@@ -275,13 +275,13 @@ describe("who can check in", () => {
       buses: [{ id: "Bergen 1", name: "Bergen 1" }],
       otherCampusBuses: 1,
     });
-    expect(listed.grants.find((view) => view.id === "g-oslo")).toMatchObject({
-      buses: [],
-      otherCampusBuses: 1,
-    });
-    // A National big event's settings are for full access (D2).
-    expect(listed.canManage).toBe(false);
-    expect(listed.buses).toEqual([]);
+    // A grant naming only other campuses' buses isn't listed (R11).
+    expect(listed.grants.map((view) => view.id)).toEqual(["g-mixed"]);
+    // Naming another campus's bus: read-only for a campus admin (R10).
+    expect(mixed?.canManage).toBe(false);
+    expect(listed.canManage).toBe(true);
+    expect(listed.canGrantAllBuses).toBe(false);
+    expect(listed.buses).toEqual([{ id: "Bergen 1", name: "Bergen 1" }]);
 
     const board = await getCheckinBoard("wg");
     if (!board.ok) {
@@ -420,13 +420,6 @@ describe("who can check in", () => {
         expiresAt: "2027-01-19T00:00:00.000Z",
       })
     ).toEqual({ error: "invalid", ok: false });
-    // National: campus admins can't change its settings, so no grants.
-    expect(
-      await inviteCheckinHelper("wg", {
-        busIds: ["Bergen 1"],
-        email: "helper@mail.example",
-      })
-    ).toEqual({ error: "no_access", ok: false });
     expect(fake.rows(GRANTS)).toEqual([]);
     expect(users.list).not.toHaveBeenCalled();
     expect(sendEmail).not.toHaveBeenCalled();
@@ -437,6 +430,94 @@ describe("who can check in", () => {
         email: "helper@mail.example",
       })
     ).toMatchObject({ ok: true });
+  });
+
+  test("a campus admin on a National event can grant and revoke a helper for their own bus", async () => {
+    currentCtx = bergenAdmin;
+    const invited = await inviteCheckinHelper("wg", {
+      busIds: ["Bergen 1"],
+      email: "helper@mail.example",
+      name: "Helper",
+    });
+    expect(invited).toMatchObject({
+      emailed: true,
+      grant: { buses: [{ id: "Bergen 1", name: "Bergen 1" }], canManage: true },
+      ok: true,
+    });
+    const [row] = fake.rows(GRANTS);
+    expect(row).toMatchObject({ big_event_id: "wg", bus_ids: ["Bergen 1"] });
+    expect(await resendCheckinInvite(row?.$id ?? "")).toMatchObject({
+      emailed: true,
+      ok: true,
+    });
+    expect(await revokeCheckinGrant(row?.$id ?? "")).toMatchObject({
+      grant: { status: "revoked" },
+      ok: true,
+    });
+  });
+
+  test("a campus admin on a National event can't grant all buses or another campus's bus", async () => {
+    seed({
+      [GRANTS]: [
+        grant("g-all", "wg"),
+        grant("g-oslo", "wg", { bus_ids: ["Oslo 1"] }),
+        grant("g-mixed", "wg", { bus_ids: ["Bergen 1", "Oslo 1"] }),
+      ],
+    });
+    currentCtx = bergenAdmin;
+    for (const busIds of [[], ["Oslo 1"], ["Bergen 1", "Oslo 1"]]) {
+      expect(
+        await inviteCheckinHelper("wg", {
+          busIds,
+          email: "new@mail.example",
+        })
+      ).toEqual({ error: "no_access", ok: false });
+    }
+    for (const id of ["g-all", "g-oslo", "g-mixed"]) {
+      expect(await revokeCheckinGrant(id)).toEqual({
+        error: "no_access",
+        ok: false,
+      });
+      expect(await resendCheckinInvite(id)).toEqual({
+        error: "no_access",
+        ok: false,
+      });
+    }
+    expect(fake.rows(GRANTS).every((row) => row.revoked_at === null)).toBe(
+      true
+    );
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  test("a Bergen admin doesn't see an Oslo-only helper's name or email", async () => {
+    seed({
+      [GRANTS]: [
+        grant("g-oslo", "wg", {
+          bus_ids: ["Oslo 1"],
+          email: "oslo.helper@mail.example",
+          name: "Oslo Helper",
+        }),
+        grant("g-all", "wg", { email: "all@mail.example", name: "All Buses" }),
+      ],
+    });
+    currentCtx = bergenAdmin;
+    const listed = await listCheckinGrants("wg");
+    expect(JSON.stringify(listed)).not.toContain("oslo.helper@mail.example");
+    expect(JSON.stringify(listed)).not.toContain("Oslo Helper");
+    expect(listed.ok && listed.grants).toEqual([
+      expect.objectContaining({
+        allBuses: true,
+        canManage: false,
+        id: "g-all",
+      }),
+    ]);
+
+    currentCtx = globalAdmin;
+    const all = await listCheckinGrants("wg");
+    expect(all.ok && all.grants.map((view) => view.id).sort()).toEqual([
+      "g-all",
+      "g-oslo",
+    ]);
   });
 
   test("a campus admin's invite doesn't change a grant they can't manage", async () => {

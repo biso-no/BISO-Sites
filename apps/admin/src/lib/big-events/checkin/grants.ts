@@ -13,7 +13,6 @@ import type {
 import { z } from "zod";
 import {
   type BigEventAccess,
-  canEditBigEventSettings,
   canGrantEveryBus,
   canManageCheckinGrant,
   canManageGroup,
@@ -23,8 +22,9 @@ import {
 /**
  * The pure side of the Check-in tab's actions (plan K2, K7): what an invite
  * may grant, and how grants and bus contacts show to the caller. Campus
- * admins see their own campuses' buses by name and other campuses' buses
- * only as a count. Plain module: no "use server".
+ * admins grant only their own campuses' buses (ruling R10), and see those
+ * buses by name and other campuses' buses only as a count. Plain module: no
+ * "use server".
  */
 
 export type CheckinError = "invalid" | "no_access" | "not_found" | "not_on_bus";
@@ -233,14 +233,11 @@ export function sortGrantViews(views: CheckinGrantView[]): CheckinGrantView[] {
   );
 }
 
-/** The buses the caller may name in a grant, by name. */
+/** The buses the caller may name in a grant, by name (ruling R10). */
 export function grantableBuses(
   access: BigEventAccess,
   buses: CheckinBus[]
 ): CheckinBusRef[] {
-  if (!canEditBigEventSettings(access)) {
-    return [];
-  }
   return buses
     .filter((bus) => canManageGroup(access, bus))
     .map((bus) => ({ id: bus.$id, name: bus.name }))

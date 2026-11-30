@@ -188,29 +188,55 @@ export function canGrantEveryBus(access: BigEventAccess): boolean {
   return access !== null && access.level === "full";
 }
 
+type GrantBuses = ReadonlyMap<string, Pick<BigEventGroupRow, "campus_id">>;
+
+/** The grant's named buses that are still on the big event. */
+function namedBuses(
+  grant: Pick<BigEventCheckinGrantRow, "bus_ids">,
+  buses: GrantBuses
+): Pick<BigEventGroupRow, "campus_id">[] {
+  return (grant.bus_ids ?? []).flatMap((id) => {
+    const bus = buses.get(id);
+    return bus ? [bus] : [];
+  });
+}
+
 /**
  * Whether the caller may resend or revoke a check-in grant, or change it on a
- * new invite (plan K7): it takes the right to edit settings, and the caller
- * must be able to give that grant now. A grant for every bus (no `bus_ids`)
- * is for full access; one naming buses needs each named bus still on the big
- * event (in `buses`) to be one the caller manages.
+ * new invite (ruling R10, amending K7). Full access manages every grant.
+ * Campus access, on National big events too, manages grants whose named
+ * buses (those still on the big event, in `buses`) are all buses it manages;
+ * a grant for every bus (no `bus_ids`) is for full access.
  */
 export function canManageCheckinGrant(
   access: BigEventAccess,
   grant: Pick<BigEventCheckinGrantRow, "bus_ids">,
-  buses: ReadonlyMap<string, Pick<BigEventGroupRow, "campus_id">>
+  buses: GrantBuses
 ): boolean {
-  if (!canEditBigEventSettings(access)) {
+  if (canGrantEveryBus(access)) {
+    return true;
+  }
+  const named = namedBuses(grant, buses);
+  return named.length > 0 && named.every((bus) => canManageGroup(access, bus));
+}
+
+/**
+ * Whether a check-in grant shows to the caller (ruling R11): full access sees
+ * every grant; campus access sees grants for every bus and grants naming at
+ * least one bus it sees, so other campuses' helpers stay hidden.
+ */
+export function canSeeCheckinGrant(
+  access: BigEventAccess,
+  grant: Pick<BigEventCheckinGrantRow, "bus_ids">,
+  buses: GrantBuses
+): boolean {
+  if (access === null) {
     return false;
   }
-  const named = grant.bus_ids ?? [];
-  if (named.length === 0) {
-    return canGrantEveryBus(access);
+  if (canGrantEveryBus(access) || (grant.bus_ids ?? []).length === 0) {
+    return true;
   }
-  return named.every((id) => {
-    const bus = buses.get(id);
-    return bus === undefined || canManageGroup(access, bus);
-  });
+  return namedBuses(grant, buses).some((bus) => canSeeGroup(access, bus));
 }
 
 /**

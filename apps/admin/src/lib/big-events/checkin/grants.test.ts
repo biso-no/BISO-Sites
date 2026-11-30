@@ -200,11 +200,16 @@ test("grantable buses: the ones the caller manages, by name", () => {
     { id: "Buss 2", name: "Buss 2" },
     { id: "Buss 10", name: "Buss 10" },
   ]);
+  // Campus admins on National big events too (ruling R10).
   expect(
     grantableBuses({ ...bergenEditor, canEditSettings: false }, [
       ...buses.values(),
     ])
-  ).toEqual([]);
+  ).toEqual([
+    { id: "Buss 2", name: "Buss 2" },
+    { id: "Buss 10", name: "Buss 10" },
+  ]);
+  expect(grantableBuses(null, [...buses.values()])).toEqual([]);
 });
 
 test("bus contacts: buses the caller sees with a linked account", () => {

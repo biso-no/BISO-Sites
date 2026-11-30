@@ -11,10 +11,10 @@ import { tick } from "@repo/shared/big-events/checkin/tick";
 import type { BigEventCheckinGrantRow } from "@repo/shared/big-events/types";
 import { requireAuth } from "@/lib/authorization";
 import {
-  canEditBigEventSettings,
   canGrantEveryBus,
   canManageCheckinGrant,
   canManageGroup,
+  canSeeCheckinGrant,
   canSeeGroup,
 } from "@/lib/big-events/access";
 import { revalidateBigEvent } from "@/lib/big-events/action-helpers";
@@ -62,8 +62,9 @@ import { getBigEvent } from "./big-events";
 /**
  * The Check-in tab (plan K7): who may check people in on the buses (grants
  * by email and the automatic bus contacts), the live board and manual ticks.
- * Campus admins see and act only on their own campuses' buses (D2);
- * managing grants needs the right to edit the big event's settings. Which
+ * Campus admins see and act only on their own campuses' buses (D2), also on
+ * National big events: they manage grants naming only their buses (ruling
+ * R10) and see grants with one of their buses or for every bus (R11). Which
  * buses a caller sees is decided here, through access.ts (ruling R1); the
  * shared core gets explicit bus ids. Expected refusals come back as
  * `{ ok: false, error }`; anything else throws. Audit logs carry ids only.
@@ -114,18 +115,22 @@ export async function listCheckinGrants(
   ]);
   const buses = busesById(busList);
   const now = new Date();
-  const canManage = canEditBigEventSettings(found.access);
+  const grantable = grantableBuses(found.access, busList);
+  const canGrantAllBuses = canGrantEveryBus(found.access);
   return {
-    buses: grantableBuses(found.access, busList),
-    canGrantAllBuses: canManage && canGrantEveryBus(found.access),
-    canManage,
+    buses: grantable,
+    canGrantAllBuses,
+    canManage: canGrantAllBuses || grantable.length > 0,
     contacts: await withAccountNames(
       users,
       contactViews(found.access, busList)
     ),
     defaultExpiresAt: defaultGrantExpiry(found.event),
+    // Other campuses' helpers stay hidden (R11).
     grants: sortGrantViews(
-      grants.map((grant) => viewOf(grant, found, buses, now))
+      grants
+        .filter((grant) => canSeeCheckinGrant(found.access, grant, buses))
+        .map((grant) => viewOf(grant, found, buses, now))
     ),
     ok: true,
   };
@@ -133,7 +138,8 @@ export async function listCheckinGrants(
 
 /**
  * Gives someone check-in access by email: finds or creates their account,
- * saves the grant and emails the invite (plan K2). An active grant for the
+ * saves the grant and emails the invite (plan K2). Which buses the caller
+ * may name is `planCheckinGrant`'s call (ruling R10). An active grant for the
  * same account that the caller may manage is changed instead of adding a
  * second one. A failed email keeps the grant (`emailed: false`).
  */
@@ -145,7 +151,7 @@ export async function inviteCheckinHelper(
 > {
   const ctx = await requireAuth();
   const found = await getBigEvent(bigEventId);
-  if (!(found && canEditBigEventSettings(found.access))) {
+  if (!found) {
     return refuse("no_access");
   }
   const parsed = checkinInviteSchema.safeParse(input);

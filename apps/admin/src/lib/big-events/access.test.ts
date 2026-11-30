@@ -12,6 +12,7 @@ import {
   canManageCheckinGrant,
   canManageGroup,
   canManageMessage,
+  canSeeCheckinGrant,
   canSeeGroup,
   canSeeMessage,
   canSeeParticipant,
@@ -439,16 +440,23 @@ describe("check-in grants (K7)", () => {
     expect(canManageCheckinGrant({ level: "full" }, mixed, buses)).toBe(true);
   });
 
-  test("managing grants needs the right to edit settings", () => {
+  test("campus admins manage their own buses' grants without settings rights (R10)", () => {
+    // A National big event: no settings rights, still their own buses.
     expect(
       canManageCheckinGrant(bergenViewer, { bus_ids: ["b-bergen"] }, buses)
+    ).toBe(true);
+    expect(
+      canManageCheckinGrant(bergenViewer, { bus_ids: ["b-oslo"] }, buses)
     ).toBe(false);
+    expect(canManageCheckinGrant(bergenViewer, { bus_ids: [] }, buses)).toBe(
+      false
+    );
     expect(canManageCheckinGrant(null, { bus_ids: ["b-bergen"] }, buses)).toBe(
       false
     );
   });
 
-  test("buses no longer on the big event don't block revoking", () => {
+  test("buses no longer on the big event don't count", () => {
     expect(
       canManageCheckinGrant(
         bergenEditor,
@@ -456,8 +464,33 @@ describe("check-in grants (K7)", () => {
         buses
       )
     ).toBe(true);
+    // Nothing left that is theirs: for full access only.
     expect(
       canManageCheckinGrant(bergenEditor, { bus_ids: ["b-gone"] }, buses)
+    ).toBe(false);
+    expect(
+      canManageCheckinGrant({ level: "full" }, { bus_ids: ["b-gone"] }, buses)
     ).toBe(true);
+  });
+
+  test("campus admins see grants with one of their buses, and all-bus grants (R11)", () => {
+    expect(
+      canSeeCheckinGrant(
+        bergenViewer,
+        { bus_ids: ["b-bergen", "b-oslo"] },
+        buses
+      )
+    ).toBe(true);
+    expect(canSeeCheckinGrant(bergenViewer, { bus_ids: [] }, buses)).toBe(true);
+    expect(
+      canSeeCheckinGrant(bergenViewer, { bus_ids: ["b-oslo"] }, buses)
+    ).toBe(false);
+    expect(
+      canSeeCheckinGrant(bergenViewer, { bus_ids: ["b-gone"] }, buses)
+    ).toBe(false);
+    expect(
+      canSeeCheckinGrant({ level: "full" }, { bus_ids: ["b-oslo"] }, buses)
+    ).toBe(true);
+    expect(canSeeCheckinGrant(null, { bus_ids: [] }, buses)).toBe(false);
   });
 });

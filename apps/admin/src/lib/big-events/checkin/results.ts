@@ -9,10 +9,11 @@ import type {
 /** What the Check-in tab's actions answer when they succeed (plan K7). */
 
 export interface CheckinGrantsList {
-  /** The buses the caller may name in a grant. */
+  /** The buses the caller may name in a grant (ruling R10). */
   buses: CheckinBusRef[];
+  /** Full access only: a grant for every bus. */
   canGrantAllBuses: boolean;
-  /** Whether the caller may add, resend and revoke grants at all. */
+  /** Whether the caller may add grants at all; each grant says if it may manage it. */
   canManage: boolean;
   /** The automatic helpers, read-only. */
   contacts: CheckinContactView[];
