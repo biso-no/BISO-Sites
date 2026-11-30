@@ -61,6 +61,7 @@ export function audienceLabel(
       return topicLabel(row);
     case "users":
       return peopleCount(parseAudiencePeople(row.audience_value).length);
+    // existing segment announcements only; no new ones are created (big events stage 6).
     case "segment":
       return segmentName ? `Group: ${segmentName}` : "Group";
     default:

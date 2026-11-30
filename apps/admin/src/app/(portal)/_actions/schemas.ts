@@ -325,6 +325,8 @@ export const announcementSchema = z
       .default("broadcast"),
     // For "topic": a topic id. For "users": comma-separated user ids or emails
     // (resolved server-side). For "segment": a segment id. For "broadcast": empty.
+    // "segment": existing segment announcements only; no new ones are created
+    // (big events stage 6).
     audience_value: z.string().optional().nullable(),
     // Linked content. `event_id` stays for older clients and is read as an
     // event link when `content_*` is absent.
@@ -349,27 +351,6 @@ export const announcementSchema = z
 
 export const ANNOUNCEMENTS_PAGE_SIZE = 20;
 export type AnnouncementFormValues = z.infer<typeof announcementSchema>;
-
-export const segmentMetadataSchema = z.object({
-  departure_time: z.string().optional().nullable(),
-  pickup_location: z.string().optional().nullable(),
-  hotel: z.string().optional().nullable(),
-  room_number: z.string().optional().nullable(),
-  schedule: z.string().optional().nullable(),
-  notes: z.string().optional().nullable(),
-});
-
-export const segmentSchema = z.object({
-  event_id: z.string().min(1, "Event is required"),
-  kind: z.string().trim().optional().default(""),
-  name: z.string().min(1, "Name is required"),
-  campus_id: z.string().optional().nullable(),
-  capacity: z.coerce.number().int().nonnegative().default(0),
-  metadata: segmentMetadataSchema.optional(),
-  topic_id: z.string().optional().nullable(),
-});
-
-export type SegmentFormValues = z.infer<typeof segmentSchema>;
 
 export { MEDIA_BUCKET_ID } from "@repo/api/storage";
 

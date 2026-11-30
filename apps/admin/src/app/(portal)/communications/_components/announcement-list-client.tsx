@@ -21,6 +21,10 @@ import { SOURCE_FILTERS, type SourceFilter } from "./source-filter";
 interface AnnouncementListClientProps {
   initialAnnouncements: Announcements[];
   page: number;
+  /**
+   * Group names for the history labels: existing segment announcements only;
+   * no new ones are created (big events stage 6).
+   */
   segmentNames?: Record<string, string>;
   source?: SourceFilter;
   total: number;

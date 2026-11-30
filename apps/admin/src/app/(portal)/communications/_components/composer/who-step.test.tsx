@@ -48,7 +48,6 @@ mock.module("next/cache", () => ({
 
 const { WhoStep } = await import("./who-step");
 const { ReachBox } = await import("./reach-box");
-const { GroupPicker } = await import("./group-picker");
 
 const installedDom = installReactDom();
 let createRoot: typeof import("react-dom/client")["createRoot"];
@@ -150,8 +149,6 @@ function Harness({
       roles: isGlobalAdmin ? ["globaladmin"] : ["campusadmin"],
     },
     getReach,
-    listEvents: async () => [],
-    listGroups: async () => [],
     loadDepartments: async () => [],
     lockDepartment: true,
     resolve: async () => [],
@@ -235,6 +232,21 @@ describe("WhoStep", () => {
     const last = onValues.mock.lastCall?.[0];
     expect(last?.audience_type).toBe("users");
     expect(last?.campus_id).toBe("2");
+  });
+
+  test("no group-from-an-event audience", async () => {
+    const container = await mount(
+      createElement(Harness, { isGlobalAdmin: true, managedCampusIds: [] })
+    );
+    for (const card of [
+      "Everyone at a campus",
+      "Students who follow a topic",
+      "Specific people",
+    ]) {
+      expect(container.textContent).toContain(card);
+    }
+    expect(container.textContent).not.toContain("A group from an event");
+    expect(container.textContent).not.toContain("Choose event…");
   });
 
   test("shows reach under the choice, with where a tap lands", async () => {
@@ -343,144 +355,5 @@ describe("ReachBox while a request is pending", () => {
     finish({ count: 3, sentence: "Oslo sentence." });
     await wait(0);
     expect(container.textContent).toContain("Oslo sentence.");
-  });
-});
-
-describe("GroupPicker", () => {
-  const event = {
-    campusName: "Trondheim",
-    dateLabel: "Sat 1 Nov",
-    id: "ev-1",
-    title: "Trondheim trip",
-  };
-
-  test("lists groups only after an event is chosen", async () => {
-    const listGroups = mock(async (_eventId: string) => [
-      { campusId: null, id: "g1", memberCount: 34, name: "Bus 2" },
-    ]);
-    const onChange = mock(
-      (_id: string | null, _campus: string | null) => undefined
-    );
-    const container = await mount(
-      createElement(GroupPicker, {
-        listEvents: async () => [event],
-        listGroups,
-        onChange,
-        value: null,
-      })
-    );
-    expect(listGroups).not.toHaveBeenCalled();
-    expect(findElements(container, (e) => e.tagName === "SELECT")).toHaveLength(
-      0
-    );
-
-    await click(findButton(container, "Choose event…"));
-    await wait();
-    const rows = findElements(
-      container,
-      (element) => element.getAttribute("role") === "option"
-    );
-    await click(rows[0] as TestElement);
-    await wait(0);
-
-    expect(listGroups).toHaveBeenCalledWith("ev-1");
-    expect(container.textContent).toContain("Bus 2 (34 people)");
-    const select = findElements(
-      container,
-      (e) => e.tagName === "SELECT"
-    )[0] as TestElement;
-    await act(() => {
-      select.value = "g1";
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    // The group has no campus of its own, so the event's campus is used.
-    expect(onChange).toHaveBeenLastCalledWith("g1", "3");
-  });
-
-  test("a reopened group shows its event and name", async () => {
-    const resolveGroup = mock(async (_id: string) => ({
-      campusId: "3",
-      eventCampusId: "3",
-      eventId: "ev-1",
-      eventTitle: "Trondheim trip",
-      groupId: "g1",
-      groupName: "Bus 2",
-      memberCount: 34,
-    }));
-    const container = await mount(
-      createElement(GroupPicker, {
-        listEvents: async () => [],
-        listGroups: async () => [
-          { campusId: null, id: "g1", memberCount: 34, name: "Bus 2" },
-        ],
-        onChange: () => undefined,
-        resolveGroup,
-        value: "g1",
-      })
-    );
-    await wait(0);
-    expect(resolveGroup).toHaveBeenCalledWith("g1");
-    expect(container.textContent).toContain("Trondheim trip");
-    expect(container.textContent).toContain("Bus 2 (34 people)");
-    expect(container.textContent).not.toContain("A group is chosen");
-  });
-
-  test("after reopening, another campus-less group takes the event's campus", async () => {
-    const onChange = mock(
-      (_id: string | null, _campus: string | null) => undefined
-    );
-    const container = await mountSettled(
-      createElement(GroupPicker, {
-        listEvents: async () => [],
-        listGroups: async () => [
-          { campusId: "2", id: "g1", memberCount: 4, name: "Bergen bus" },
-          { campusId: null, id: "g2", memberCount: 6, name: "Crew" },
-        ],
-        onChange,
-        // The stored group has its own campus; its event is National.
-        resolveGroup: async () => ({
-          campusId: "2",
-          eventCampusId: "5",
-          eventId: "ev-1",
-          eventTitle: "National trip",
-          groupId: "g1",
-          groupName: "Bergen bus",
-          memberCount: 4,
-        }),
-        value: "g1",
-      })
-    );
-    const select = findElements(
-      container,
-      (e) => e.tagName === "SELECT"
-    )[0] as TestElement;
-    await act(() => {
-      select.value = "g2";
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    expect(onChange).toHaveBeenLastCalledWith("g2", "5");
-  });
-
-  test("a group of one is one person", async () => {
-    const container = await mountSettled(
-      createElement(GroupPicker, {
-        listEvents: async () => [],
-        listGroups: async () => [
-          { campusId: null, id: "g1", memberCount: 1, name: "Driver" },
-        ],
-        onChange: () => undefined,
-        resolveGroup: async () => ({
-          campusId: "3",
-          eventCampusId: "3",
-          eventId: "ev-1",
-          eventTitle: "Trondheim trip",
-          groupId: "g1",
-          groupName: "Driver",
-          memberCount: 1,
-        }),
-        value: "g1",
-      })
-    );
-    expect(container.textContent).toContain("Driver (1 person)");
   });
 });

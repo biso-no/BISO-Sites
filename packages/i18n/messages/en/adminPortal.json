@@ -1531,7 +1531,12 @@
     "deleteError": "Failed to delete event",
     "publishSuccess": "Event published",
     "publishError": "Failed to publish event",
-    "draftResumed": "Draft resumed"
+    "draftResumed": "Draft resumed",
+    "rsvps": {
+      "title": "RSVPs",
+      "back": "Back to event",
+      "description": "Students who have answered whether they're coming, on biso.no or in the BISO app."
+    }
   },
   "news": {
     "title": "News",

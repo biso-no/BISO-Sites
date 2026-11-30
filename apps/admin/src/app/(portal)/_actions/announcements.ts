@@ -434,6 +434,7 @@ async function assertAudienceAllowed(
     throw new Error(AUDIENCE_FORBIDDEN_MESSAGE);
   }
   let segmentCampusId: string | null = null;
+  // existing segment announcements only; no new ones are created (big events stage 6).
   if (audienceType === "segment") {
     const segment = audience.audienceValue
       ? await resolveSegmentCampus(db, ctx, audience.audienceValue)
@@ -570,6 +571,7 @@ export async function listAnnouncements(opts?: {
   );
 
   // One batched lookup for the groups named on this page, not one per row.
+  // existing segment announcements only; no new ones are created (big events stage 6).
   const segmentIds = [
     ...new Set(
       response.rows

@@ -190,6 +190,7 @@ export function reachSentence(input: ReachSentenceInput): string {
   if (audienceType === "users") {
     return peopleCount(count);
   }
+  // existing segment announcements only; no new ones are created (big events stage 6).
   if (audienceType === "segment") {
     return groupName
       ? `${peopleCount(count)} in ${groupName}`

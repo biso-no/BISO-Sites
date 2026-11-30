@@ -1531,7 +1531,12 @@
     "deleteError": "Kunne ikke slette arrangement",
     "publishSuccess": "Arrangement publisert",
     "publishError": "Kunne ikke publisere arrangement",
-    "draftResumed": "Utkast gjenopptatt"
+    "draftResumed": "Utkast gjenopptatt",
+    "rsvps": {
+      "title": "RSVP-er",
+      "back": "Tilbake til arrangementet",
+      "description": "Studenter som har svart om de kommer, på biso.no eller i BISO-appen."
+    }
   },
   "news": {
     "title": "Nyheter",

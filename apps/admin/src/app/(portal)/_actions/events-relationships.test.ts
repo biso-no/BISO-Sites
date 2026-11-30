@@ -118,7 +118,7 @@ mock.module("@/lib/announcements/send", () => ({
 const { createEvent, getEvent, publishEvent, updateEvent } = await import(
   "./events"
 );
-const { createSegment } = await import("./event-segments");
+const { listEventRsvps } = await import("./event-rsvps");
 
 function mockEventRow(event: Record<string, unknown> | null): void {
   db.listRows.mockImplementation((_databaseId: string, tableId: string) => {
@@ -321,48 +321,64 @@ describe("national events for campus admins", () => {
   });
 });
 
-describe("event segment authorization", () => {
-  const segmentValues = {
-    campus_id: null,
-    capacity: 0,
-    event_id: "event-1",
-    kind: "vip",
-    name: "VIP",
-    topic_id: null,
-  };
-
-  test("segment creation is scoped to the parent event's ownership", async () => {
-    mockEventRow({
-      $id: "event-1",
-      campus: { $id: "campus-oslo" },
-      campus_id: "campus-oslo",
-      department: { $id: "dept-1" },
-      status: "draft",
+describe("event RSVP scope", () => {
+  test("RSVPs are listed for an event in the caller's scope", async () => {
+    db.listRows.mockImplementation((_databaseId: string, tableId: string) => {
+      if (tableId === "events") {
+        return {
+          rows: [
+            {
+              $id: "event-1",
+              campus: { $id: "campus-oslo" },
+              campus_id: "campus-oslo",
+              department: { $id: "dept-1" },
+              status: "published",
+            },
+          ],
+          total: 1,
+        };
+      }
+      if (tableId === "event_rsvps") {
+        return {
+          rows: [
+            {
+              $id: "rsvp-1",
+              $updatedAt: "2026-10-20T10:00:00.000Z",
+              status: "going",
+              user_id: "student-1",
+            },
+          ],
+          total: 1,
+        };
+      }
+      return {
+        rows: [{ $id: "student-1", email: "kari@bi.no", name: "Kari" }],
+        total: 1,
+      };
     });
 
-    const result = await createSegment(segmentValues);
-
-    expect(result).toEqual({ data: expect.any(String) });
-    expect(db.createRow).toHaveBeenCalledWith(
-      "app",
-      "event_segments",
-      expect.any(String),
-      expect.objectContaining({ event_id: "event-1", name: "VIP" })
-    );
+    expect(await listEventRsvps("event-1")).toEqual([
+      {
+        email: "kari@bi.no",
+        name: "Kari",
+        status: "going",
+        updatedAt: "2026-10-20T10:00:00.000Z",
+        userId: "student-1",
+      },
+    ]);
   });
 
-  test("segment creation is denied outside the parent event's scope", async () => {
+  test("RSVPs are not read outside the parent event's scope", async () => {
     mockEventRow({
       $id: "event-1",
       campus: { $id: "campus-bergen" },
       department: { $id: "dept-9" },
-      status: "draft",
+      status: "published",
     });
 
-    const result = await createSegment(segmentValues);
-
-    expect(result).toEqual({ error: "Event not found" });
-    expect(db.createRow).not.toHaveBeenCalled();
+    expect(await listEventRsvps("event-1")).toEqual([]);
+    const tables = db.listRows.mock.calls.map((call) => call[1]);
+    expect(tables).not.toContain("event_rsvps");
   });
 });
 
