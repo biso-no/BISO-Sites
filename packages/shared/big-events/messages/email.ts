@@ -36,6 +36,10 @@ export interface MessageEmailInput {
   names: string[] | null;
   titleEn: string | null;
   titleNo: string | null;
+  /** Whether the big event has travel: the button says "trip" only then (R25). */
+  travel: boolean;
+  /** The student's trip page; each language section links to it (C11). */
+  tripUrl: string;
   /** Placeholder values; empty when the stored copy can't be read. */
   vars: LocalizedVars;
 }
@@ -48,6 +52,12 @@ export interface MessageEmail {
 
 const BLANK_LINE = /\n[ \t]*\n/;
 const SUBJECT_JOINER = " · ";
+
+/** The page's button: "trip" with travel, neutral words without (R25). */
+const PAGE_BUTTON_LABEL: Record<"event" | "trip", Record<Lang, string>> = {
+  event: { en: "See the event page", no: "Se arrangementssiden" },
+  trip: { en: "See your trip", no: "Se turen din" },
+};
 
 const TO_LABEL: Record<Lang, string> = { en: "For: ", no: "Til: " };
 
@@ -79,12 +89,14 @@ export function buildMessageEmail(input: MessageEmailInput): MessageEmail {
   const nameNo = input.eventNameNo.trim();
   const nameEn = input.eventNameEn?.trim() || nameNo;
   const names = (input.names ?? []).filter(Boolean);
+  const buttonLabel = PAGE_BUTTON_LABEL[input.travel ? "trip" : "event"];
 
   let preheader = "";
   const sections: EmailSection[] = langs.map((lang) => {
     const text = paragraphs(body(lang));
     preheader ||= text[0] ?? "";
     return {
+      button: { label: buttonLabel[lang], url: input.tripUrl },
       heading: title(lang),
       lang,
       paragraphs: names.length
@@ -118,6 +130,8 @@ export interface PrepareMessageEmailInput {
   event: BigEventRow | null;
   loadPeople: (ids: string[]) => Promise<BigEventParticipantRow[]>;
   row: BigEventDeliveryRow;
+  /** The web origin, e.g. https://biso.no; a trailing slash is dropped. */
+  webBase: string;
 }
 
 function fullName(person: BigEventParticipantRow): string {
@@ -150,6 +164,7 @@ async function loadRecipients(
 }
 
 const PAGE_SIZE = 100;
+const TRAILING_SLASHES = /\/+$/;
 
 function normalizeAddress(address: string | null | undefined): string {
   return address?.trim().toLowerCase() ?? "";
@@ -199,7 +214,7 @@ async function countAtAddress(
 export async function prepareMessageEmail(
   input: PrepareMessageEmailInput
 ): Promise<MessageEmail | { skip: string }> {
-  const { db, event, loadPeople, row } = input;
+  const { db, event, loadPeople, row, webBase } = input;
   const ids = row.participant_ids ?? [];
   const { rows: messages } = await db.listRows<BigEventMessageRow>(
     DB,
@@ -248,6 +263,8 @@ export async function prepareMessageEmail(
     names,
     titleEn: message.title_en,
     titleNo: message.title_no,
+    travel: event.travel_enabled === true,
+    tripUrl: `${webBase.replace(TRAILING_SLASHES, "")}/big-events/${encodeURIComponent(event.slug)}`,
     vars: parseStoredVars(first.vars) ?? { en: {}, no: {} },
   });
 }

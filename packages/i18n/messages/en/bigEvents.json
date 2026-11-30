@@ -10,7 +10,10 @@
     },
     "connected": {
       "title": "You're connected!",
-      "body": "Your bus, room and updates will show in the BISO app."
+      "body": "Your bus, room and updates are on your trip page, and in the BISO app.",
+      "bodyEvent": "Your programme and updates are on the event page, and in the BISO app.",
+      "seeTrip": "See your trip",
+      "seeEvent": "See the event page"
     },
     "signedOut": {
       "body": "Sign in with your BI account to connect your ticket."
@@ -44,5 +47,66 @@
     "sending": "Sending…",
     "sent": "If that address is on a list, we've sent a link. Check your inbox and spam folder.",
     "failed": "Something went wrong. Try again."
+  },
+  "screen": {
+    "openInApp": "Open in the app",
+    "daysToGo": "{count, plural, =0 {Starts today} one {# day to go} other {# days to go}}",
+    "dayOf": "Day {day} of {days}",
+    "goingHome": "Going home",
+    "after": "Thanks for coming!",
+    "over": "This trip is over",
+    "overEvent": "This event is over",
+    "busOut": "Your bus out",
+    "busHome": "Your bus home",
+    "departs": "Leaves {time}",
+    "meetingPoint": "Meet at {place}",
+    "map": "Open in Maps",
+    "busContact": "Bus contact: {name}",
+    "room": "Your room",
+    "roomNumber": "Room {number}",
+    "roomNumberLater": "Room number at check-in",
+    "roommates": "With {names}",
+    "groups": "Your groups",
+    "groupKinds": {
+      "buddy": "Buddy group",
+      "team": "Team",
+      "other": "Group"
+    },
+    "important": "Important",
+    "latestUpdate": "Latest update",
+    "updates": "Updates",
+    "earlierUpdates": "Earlier updates",
+    "checklist": "Before you go",
+    "checklistDone": "Done",
+    "checklistNotDone": "Not done yet",
+    "now": "Now",
+    "next": "Next",
+    "until": "until {time}",
+    "today": "Today",
+    "programme": "Programme",
+    "info": "Practical info",
+    "contacts": "Contacts",
+    "emergency": "Emergency",
+    "links": "Links",
+    "newTab": "(opens in a new tab)"
+  },
+  "trip": {
+    "title": "Your trip",
+    "signedOut": {
+      "body": "Sign in with your BI account to see your bus, room and programme."
+    },
+    "needsBi": {
+      "body": "You're signed in with an account that isn't your BI account. Sign in with your BI account to see your trip."
+    },
+    "signInFailed": "We couldn't start the BI sign-in. Try again in a moment.",
+    "notOnList": {
+      "title": "No ticket is connected to this account",
+      "body": "If you got an email about the event, use its link to connect your ticket. Didn't get it? We can send it again.",
+      "cta": "Connect your ticket"
+    },
+    "over": {
+      "title": "This trip is over",
+      "event": "This event is over"
+    }
   }
 }

@@ -172,3 +172,13 @@ export function receiptDateInOslo(
   const date = toValidDate(value);
   return date ? formatOsloDay(date) : null;
 }
+
+const MS_PER_DAY = 86_400_000;
+
+/** Whole calendar days from Oslo day `from` to Oslo day `to` (both `YYYY-MM-DD`); negative if `to` is earlier. */
+export function osloDaysBetween(from: string, to: string): number {
+  return Math.round(
+    (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) /
+      MS_PER_DAY
+  );
+}

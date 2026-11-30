@@ -10,7 +10,10 @@
     },
     "connected": {
       "title": "Nå er du koblet til!",
-      "body": "Bussen, rommet og oppdateringene dine vises i BISO-appen."
+      "body": "Bussen, rommet og oppdateringene dine finner du på siden for turen din, og i BISO-appen.",
+      "bodyEvent": "Programmet og oppdateringene dine finner du på arrangementssiden, og i BISO-appen.",
+      "seeTrip": "Se turen din",
+      "seeEvent": "Se arrangementssiden"
     },
     "signedOut": {
       "body": "Logg inn med BI-kontoen din for å koble til billetten."
@@ -44,5 +47,66 @@
     "sending": "Sender…",
     "sent": "Hvis adressen står på en liste, har vi sendt en lenke. Sjekk innboksen og søppelpostmappen.",
     "failed": "Noe gikk galt. Prøv igjen."
+  },
+  "screen": {
+    "openInApp": "Åpne i appen",
+    "daysToGo": "{count, plural, =0 {Starter i dag} one {# dag igjen} other {# dager igjen}}",
+    "dayOf": "Dag {day} av {days}",
+    "goingHome": "På vei hjem",
+    "after": "Takk for at du var med!",
+    "over": "Turen er over",
+    "overEvent": "Arrangementet er over",
+    "busOut": "Bussen din ut",
+    "busHome": "Bussen din hjem",
+    "departs": "Går {time}",
+    "meetingPoint": "Oppmøte: {place}",
+    "map": "Åpne i kart",
+    "busContact": "Busskontakt: {name}",
+    "room": "Rommet ditt",
+    "roomNumber": "Rom {number}",
+    "roomNumberLater": "Romnummeret får du ved innsjekk",
+    "roommates": "Sammen med {names}",
+    "groups": "Gruppene dine",
+    "groupKinds": {
+      "buddy": "Faddergruppe",
+      "team": "Lag",
+      "other": "Gruppe"
+    },
+    "important": "Viktig",
+    "latestUpdate": "Siste oppdatering",
+    "updates": "Oppdateringer",
+    "earlierUpdates": "Tidligere oppdateringer",
+    "checklist": "Før du drar",
+    "checklistDone": "Gjort",
+    "checklistNotDone": "Ikke gjort ennå",
+    "now": "Nå",
+    "next": "Neste",
+    "until": "til {time}",
+    "today": "I dag",
+    "programme": "Program",
+    "info": "Praktisk info",
+    "contacts": "Kontakter",
+    "emergency": "Nødkontakt",
+    "links": "Lenker",
+    "newTab": "(åpnes i en ny fane)"
+  },
+  "trip": {
+    "title": "Turen din",
+    "signedOut": {
+      "body": "Logg inn med BI-kontoen din for å se bussen, rommet og programmet ditt."
+    },
+    "needsBi": {
+      "body": "Du er logget inn med en konto som ikke er BI-kontoen din. Logg inn med BI-kontoen din for å se turen din."
+    },
+    "signInFailed": "Vi fikk ikke startet BI-innloggingen. Prøv igjen om litt.",
+    "notOnList": {
+      "title": "Ingen billett er koblet til denne kontoen",
+      "body": "Har du fått en e-post om arrangementet, kan du bruke lenken i den til å koble til billetten. Fikk du den ikke, kan vi sende den på nytt.",
+      "cta": "Koble til billetten din"
+    },
+    "over": {
+      "title": "Turen er over",
+      "event": "Arrangementet er over"
+    }
   }
 }

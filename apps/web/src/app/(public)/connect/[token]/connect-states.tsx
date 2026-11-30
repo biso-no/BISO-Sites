@@ -21,6 +21,7 @@ import {
   statusPanelPrimaryAction,
   statusPanelSecondaryAction,
 } from "@/components/ui/status-panel";
+import { tripPath } from "@/lib/big-events/app-link";
 import type { ConnectView } from "@/lib/big-events/connect";
 
 type ConfirmView = Extract<ConnectView, { state: "confirm" }>;
@@ -86,15 +87,24 @@ function ConfirmState({ token, view }: { token: string; view: ConfirmView }) {
 }
 
 /**
- * No "Open in the app" link yet (ruling R32): `/app/big-events/<slug>` has no
- * web page until Stage 4, and released apps ignore `/app/` paths they don't
- * know. The store buttons get the student the app that will show the event.
+ * Links to the trip page, which shows the bus, room and updates on the web
+ * (Stage 4 C10); "the event page" in neutral words when the big event has
+ * no travel (ruling R25). Still no "Open in the app" (ruling R32): released
+ * apps ignore `/app/` paths they don't know. The store buttons get the
+ * student the app that will show the event.
  */
-function ConnectedState() {
+function ConnectedState({ slug, travel }: { slug: string; travel: boolean }) {
   const t = useTranslations("bigEvents.connect.connected");
   const tApp = useTranslations("common.footer.app");
   return (
-    <StateCard body={t("body")} icon={CircleCheck} title={t("title")}>
+    <StateCard
+      body={travel ? t("body") : t("bodyEvent")}
+      icon={CircleCheck}
+      title={t("title")}
+    >
+      <Link className={statusPanelPrimaryAction} href={tripPath(slug)}>
+        {travel ? t("seeTrip") : t("seeEvent")}
+      </Link>
       <p className="type-label basis-full text-ink">{tApp("heading")}</p>
       <div className="flex basis-full flex-wrap gap-2.5">
         <AppStoreBadge
@@ -144,7 +154,7 @@ export function ConnectStates({
     case "confirm":
       return <ConfirmState token={token} view={view} />;
     case "connected":
-      return <ConnectedState />;
+      return <ConnectedState slug={view.slug} travel={view.travel} />;
     case "signed_out":
       return (
         <NeedsBiSignInState

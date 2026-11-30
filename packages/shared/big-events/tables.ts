@@ -6,6 +6,7 @@ export const BIG_EVENT_TABLES = {
   deliveries: "big_event_deliveries",
   messages: "big_event_messages",
   messageRecipients: "big_event_message_recipients",
+  content: "big_event_content",
 } as const;
 
 export const BIG_EVENT_STATUSES = ["draft", "published", "archived"] as const;
@@ -58,3 +59,12 @@ export const MESSAGE_STATUSES = [
   "failed",
 ] as const;
 export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
+
+export const CONTENT_KINDS = [
+  "programme",
+  "checklist",
+  "info",
+  "contact",
+  "link",
+] as const;
+export type ContentKind = (typeof CONTENT_KINDS)[number];

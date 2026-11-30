@@ -852,6 +852,21 @@ describe("message deliveries", () => {
     expect(db.rows<BigEventDeliveryRow>(D)[0]?.status).toBe("sent");
   });
 
+  it("the button says trip only when the big event has travel (R25)", async () => {
+    seedRecipient("p1");
+    db.seed(D, messageRow());
+    await processDeliveries(deps(), RUN);
+    expect(lastSent().text).toContain("Se arrangementssiden:");
+    expect(lastSent().text).toContain("See the event page:");
+    expect(lastSent().text).not.toContain("Se turen din");
+
+    db.seed(E, bigEvent("be1", { travel_enabled: true }));
+    db.seed(D, messageRow({ $id: "d2" }));
+    await processDeliveries(deps(), RUN);
+    expect(lastSent().text).toContain("Se turen din:");
+    expect(lastSent().text).toContain("See your trip:");
+  });
+
   it("uses English for a linked person with another locale", async () => {
     db.seed("user", { $id: "u1", locale: "sv" });
     seedRecipient("p1", { user_id: "u1" });

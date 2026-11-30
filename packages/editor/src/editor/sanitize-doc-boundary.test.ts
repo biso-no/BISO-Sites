@@ -16,6 +16,17 @@ const EXTENSIONS = "{ts,tsx,js,jsx,mjs,cjs}";
 const SCAN = [`packages/**/*.${EXTENSIONS}`, `apps/*/src/**/*.${EXTENSIONS}`];
 const SKIPPED_DIR = /(?:^|\/)(?:node_modules|\.next|dist)\//;
 const MODULE = "packages/editor/src/editor/sanitize-doc.ts";
+/**
+ * Every module that may import sanitize-html itself, each server-only: this
+ * sanitizer, and the big-event info-page sanitizer in `@repo/shared`
+ * (Stage 4 ruling R8). That one can't live here: `@repo/editor` depends on
+ * `@repo/shared`, and the api app, which serves the participant view, does
+ * not depend on the editor. Named by exact path, like the pipeline below.
+ */
+const SANITIZE_HTML_MODULES = [
+  MODULE,
+  "packages/shared/big-events/view/info-html.ts",
+];
 
 const IMPORTS_SANITIZE_DOC =
   /["'](?:@repo\/editor\/sanitize|[^"']*\/sanitize-doc(?:\.ts)?)["']/;
@@ -107,9 +118,13 @@ describe("the server-only rich-text sanitizer", () => {
       !TEST_FILE.test(path) && IMPORTS_SANITIZE_DOC.test(source)
   );
 
-  test('opens with import "server-only"', () => {
-    const source = readFileSync(join(REPO_ROOT, MODULE), "utf8");
-    expect(source).toMatch(new RegExp(`${PROLOGUE}import "server-only";`));
+  test('opens with import "server-only", as does every sanitize-html module', () => {
+    for (const path of SANITIZE_HTML_MODULES) {
+      const source = readFileSync(join(REPO_ROOT, path), "utf8");
+      expect(source, path).toMatch(
+        new RegExp(`${PROLOGUE}import "server-only";`)
+      );
+    }
   });
 
   test("the scan sees the routes and actions that sanitize", () => {
@@ -133,14 +148,15 @@ describe("the server-only rich-text sanitizer", () => {
     expect(offenders).toEqual([]);
   });
 
-  test("is the only module that imports sanitize-html", () => {
+  test("shares sanitize-html with no module but the named server-only ones", () => {
     const direct = files
       .filter(
         ({ path, source }) =>
           !TEST_FILE.test(path) && IMPORTS_SANITIZE_HTML.test(source)
       )
-      .map((f) => f.path);
+      .map((f) => f.path)
+      .sort();
 
-    expect(direct).toEqual([MODULE]);
+    expect(direct).toEqual([...SANITIZE_HTML_MODULES].sort());
   });
 });

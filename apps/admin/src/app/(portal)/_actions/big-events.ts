@@ -23,6 +23,7 @@ import {
   bigEventColumns,
   bigEventFormSchema,
   bigEventUpdateSchema,
+  checklistSwitches,
 } from "@/lib/big-events/form-schema";
 import {
   type AutoTextsError,
@@ -249,6 +250,7 @@ export async function updateBigEvent(
   const columns = {
     ...bigEventColumns(data),
     ...autoMessageSwitches(data),
+    ...checklistSwitches(data),
     ...(autoTexts ? { auto_texts: autoTexts.value } : {}),
     status: data.status,
   };

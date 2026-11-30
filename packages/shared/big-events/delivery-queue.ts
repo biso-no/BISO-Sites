@@ -586,6 +586,7 @@ async function deliverMessage(
       event,
       loadPeople: (ids) => loadParticipants(ctx.db, ids),
       row,
+      webBase: ctx.webBase,
     });
     if ("skip" in prepared) {
       await skip(prepared.skip);

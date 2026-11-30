@@ -1,6 +1,7 @@
 import type { Models } from "@repo/api";
 import type {
   BigEventStatus,
+  ContentKind,
   DeliveryChannel,
   DeliveryKind,
   DeliveryStatus,
@@ -20,6 +21,8 @@ export interface BigEventRow extends Models.Row {
   bus_lists_published_at: string | null;
   bus_lists_published_by: string | null;
   campus_id: string;
+  checklist_membership: boolean | null;
+  checklist_ticket: boolean | null;
   created_by: string | null;
   department_id: string | null;
   ends_at: string;
@@ -147,4 +150,27 @@ export interface BigEventMessageRecipientRow extends Models.Row {
   sms: boolean | null;
   user_id: string | null;
   vars: string | null;
+}
+
+export interface BigEventContentRow extends Models.Row {
+  auto_lang: "no" | "en" | null;
+  big_event_id: string;
+  body_en: string | null;
+  body_no: string | null;
+  email: string | null;
+  emergency: boolean | null;
+  ends_at: string | null;
+  kind: ContentKind;
+  name: string | null;
+  note_en: string | null;
+  note_no: string | null;
+  phone: string | null;
+  place_en: string | null;
+  place_no: string | null;
+  sort: number | null;
+  starts_at: string | null;
+  title_en: string | null;
+  title_no: string | null;
+  updated_by: string | null;
+  url: string | null;
 }

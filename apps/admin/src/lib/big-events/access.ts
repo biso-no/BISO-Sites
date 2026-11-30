@@ -121,6 +121,18 @@ export function participantCampusFilter(access: BigEventAccess): string[] {
   return [Query.equal("campus_id", access.campusIds)];
 }
 
+/**
+ * The campuses whose people the caller may see by name, for the Content
+ * preview's roommates and buddies (ruling R21): null (everyone) for full
+ * access, the caller's own campuses for campus access.
+ */
+export function nameCampusFilter(access: BigEventAccess): string[] | null {
+  if (access === null) {
+    return [];
+  }
+  return access.level === "full" ? null : [...access.campusIds];
+}
+
 export function canSeeParticipant(
   access: BigEventAccess,
   participant: Pick<BigEventParticipantRow, "campus_id">
@@ -153,6 +165,18 @@ export function canManageGroup(
     return true;
   }
   return group.campus_id !== null && access.campusIds.includes(group.campus_id);
+}
+
+/**
+ * Whether the caller sees a group, e.g. a bus in the Content preview's
+ * "Preview as" (C12): the same groups the Groups tab lists, so campus access
+ * sees only its own campuses' buses.
+ */
+export function canSeeGroup(
+  access: BigEventAccess,
+  group: Pick<BigEventGroupRow, "campus_id">
+): boolean {
+  return canManageGroup(access, group);
 }
 
 /**

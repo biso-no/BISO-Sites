@@ -366,6 +366,30 @@ describe("updateBigEvent", () => {
     }
   });
 
+  test("saves the checklist's automatic-item switches", async () => {
+    routeListRows({
+      big_events: () => ({ rows: [bigEventRow()], total: 1 }),
+    });
+    db.updateRow.mockResolvedValue({ $id: "b1" });
+
+    await updateBigEvent("b1", {
+      ...formValues,
+      checklist_membership: true,
+      checklist_ticket: false,
+      status: "draft",
+    });
+    expect(db.updateRow.mock.calls[0]?.[3]).toMatchObject({
+      checklist_membership: true,
+      checklist_ticket: false,
+    });
+
+    // Left out, they stay as they are.
+    await updateBigEvent("b1", { ...formValues, status: "draft" });
+    const data = db.updateRow.mock.calls[1]?.[3] as Record<string, unknown>;
+    expect(data).not.toHaveProperty("checklist_membership");
+    expect(data).not.toHaveProperty("checklist_ticket");
+  });
+
   test("clearing every custom text goes back to the defaults", async () => {
     routeListRows({
       big_events: () => ({

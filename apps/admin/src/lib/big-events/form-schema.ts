@@ -41,7 +41,8 @@ export const bigEventFormSchema = bigEventFields.refine(
 /**
  * The settings form also sets the status and, when it sends them, the
  * automatic messages (plan M9): three switches and the organizers' own
- * texts (null: the defaults). Left out, they stay as they are.
+ * texts (null: the defaults), and the checklist's two automatic items
+ * (Stage 4 C7). Left out, they stay as they are.
  */
 export const bigEventUpdateSchema = bigEventFields
   .extend({
@@ -49,6 +50,8 @@ export const bigEventUpdateSchema = bigEventFields
     auto_bus_moved: z.boolean().optional(),
     auto_departure_reminder: z.boolean().optional(),
     auto_texts: autoTextsSchema.nullable().optional(),
+    checklist_membership: z.boolean().optional(),
+    checklist_ticket: z.boolean().optional(),
     status: z.enum(BIG_EVENT_STATUSES),
   })
   .refine(endsAfterStart, END_BEFORE_START);
@@ -134,5 +137,17 @@ export function autoMessageSwitches(values: BigEventUpdateValues) {
     ...(values.auto_departure_reminder === undefined
       ? {}
       : { auto_departure_reminder: values.auto_departure_reminder }),
+  };
+}
+
+/** The checklist switches the form sent (C7); the ones left out stay as they are. */
+export function checklistSwitches(values: BigEventUpdateValues) {
+  return {
+    ...(values.checklist_membership === undefined
+      ? {}
+      : { checklist_membership: values.checklist_membership }),
+    ...(values.checklist_ticket === undefined
+      ? {}
+      : { checklist_ticket: values.checklist_ticket }),
   };
 }
