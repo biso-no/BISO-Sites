@@ -942,7 +942,7 @@
           "revoked": "Fjernet"
         },
         "resend": "Send på nytt",
-        "resendLabel": "Send invitasjonen på nytt til {name}",
+        "resendLabel": "Send på nytt: {name}",
         "resent": "Invitasjonen er sendt på nytt",
         "revoke": "Fjern",
         "revokeLabel": "Fjern tilgangen til {name}",
@@ -958,10 +958,10 @@
         "title": "Busskontakter",
         "help": "En busskontakt med BISO-konto kan sjekke inn folk på sin egen buss uten å bli lagt til.",
         "automatic": "Busskontakt (automatisk)",
-        "noAccess": "Har ikke tilgang ennå",
+        "notLinked": "Ikke koblet til en konto",
         "unnamed": "Uten navn",
         "give": "Gi busskontakten tilgang",
-        "giveLabel": "Gi busskontakten på {bus} tilgang"
+        "giveLabel": "Gi busskontakten tilgang: {bus}"
       },
       "form": {
         "title": "Legg til en som kan sjekke inn",
@@ -970,11 +970,12 @@
         "name": "Navn",
         "buses": "Busser",
         "ends": "Tilgangen slutter",
-        "endsHelp": "Aldri senere enn dagen etter det store arrangementet.",
+        "endsHelp": "Aldri senere enn 24 timer etter at det store arrangementet slutter.",
         "date": "dato",
         "time": "klokkeslett",
         "send": "Send invitasjon",
         "sent": "Invitasjonen er sendt til {email}",
+        "merged": "{name} hadde allerede tilgang. Bussene deres er nå: {buses}.",
         "errors": {
           "email": "Skriv en e-postadresse, for eksempel navn@eksempel.no.",
           "buses": "Velg minst én buss.",
@@ -1003,6 +1004,7 @@
         "undo": "Angre",
         "undoLabel": "Angre innsjekk for {name}",
         "noPhone": "Mangler telefon",
+        "rodeOut": "Var med ut",
         "method": {
           "scan": "skannet",
           "manual": "for hånd"
@@ -1029,6 +1031,7 @@
           "not_found": "Denne bussen finnes ikke lenger. Noen kan ha slettet den.",
           "not_on_bus": "Denne personen er ikke lenger på denne bussen. Oversikten er oppdatert."
         },
+        "ended": "Tilgangen er allerede utløpt.",
         "failed": "Det gikk ikke å lagre. Prøv igjen, eller last inn siden på nytt."
       }
     }

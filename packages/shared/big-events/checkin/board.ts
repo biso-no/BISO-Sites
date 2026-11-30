@@ -25,8 +25,17 @@ import {
 } from "./state";
 
 export interface BoardLeg {
-  /** The people not on board yet, by name. */
-  missing: { name: string; participantId: string; phone: string | null }[];
+  /**
+   * The people not on board yet: on the way home those who rode out first
+   * (plan K5), then by name.
+   */
+  missing: {
+    name: string;
+    participantId: string;
+    phone: string | null;
+    /** Home leg only: checked in on the way out, on any bus. */
+    rodeOut: boolean;
+  }[];
   onBoard: number;
   /** The people on board, by name, so an organizer can undo (ruling R8). */
   onBoardPeople: {
@@ -53,7 +62,9 @@ function boardLeg(
   bus: BigEventGroupRow,
   seated: string[],
   people: Map<string, SeatedPerson>,
-  states: Map<string, CheckinState>
+  states: Map<string, CheckinState>,
+  /** The way-out states on the home leg; none on the way out. */
+  outStates: Map<string, CheckinState> | null
 ): BoardLeg {
   const counted = unique(seated).flatMap((id) => {
     const person = people.get(id);
@@ -69,8 +80,9 @@ function boardLeg(
       name: personName(person.first_name, person.last_name),
       participantId: person.$id,
       phone: person.phone,
+      rodeOut: Boolean(outStates?.get(person.$id)?.checkedIn),
     }))
-    .sort(byName);
+    .sort((a, b) => Number(b.rodeOut) - Number(a.rodeOut) || byName(a, b));
   const onBoardPeople = counted
     .flatMap((person) => {
       const state = states.get(person.$id);
@@ -152,8 +164,14 @@ export async function checkinBoard(input: {
       campusId: bus.campus_id,
       id: bus.$id,
       legs: {
-        home: boardLeg(bus, seatsOf(bus, "home"), byId, states.home),
-        out: boardLeg(bus, seatsOf(bus, "out"), byId, states.out),
+        home: boardLeg(
+          bus,
+          seatsOf(bus, "home"),
+          byId,
+          states.home,
+          states.out
+        ),
+        out: boardLeg(bus, seatsOf(bus, "out"), byId, states.out, null),
       },
       name: bus.name,
     })),

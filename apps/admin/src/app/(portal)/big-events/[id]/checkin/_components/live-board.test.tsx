@@ -36,6 +36,7 @@ const ola = {
   name: "Ola Hansen",
   participantId: "ola",
   phone: "+47 910 00 002",
+  rodeOut: false,
 };
 
 function leg(fields: Partial<BoardLeg>): BoardLeg {
@@ -54,7 +55,12 @@ function bus2(out: Partial<BoardLeg>): CheckinBoardBus {
     legs: {
       home: leg({
         missing: [
-          { name: "Kari Nordmann", participantId: "kari", phone: null },
+          {
+            name: "Kari Nordmann",
+            participantId: "kari",
+            phone: null,
+            rodeOut: true,
+          },
           ola,
         ],
         total: 2,
@@ -92,7 +98,14 @@ const bus4: CheckinBoardBus = {
   legs: {
     home: leg({}),
     out: leg({
-      missing: [{ name: "Per Olsen", participantId: "per", phone: null }],
+      missing: [
+        {
+          name: "Per Olsen",
+          participantId: "per",
+          phone: null,
+          rodeOut: false,
+        },
+      ],
       total: 1,
     }),
   },
@@ -174,11 +187,62 @@ describe("LiveBoard", () => {
     expect(two).toContain("No phone");
     expect(container.textContent).toContain("Updated 08:15");
 
-    // The other leg: both are still missing on the way home.
+    expect(one).not.toContain("Rode out");
+
+    // The other leg: both are still missing on the way home, and Kari, who
+    // rode out, is flagged.
     await click(findButton(container, "Home"));
-    const home = cards(container)[0]?.textContent ?? "";
-    expect(home).toContain("0/2");
-    expect(home).toContain("Missing (2)");
+    const [homeCard] = cards(container);
+    expect(homeCard?.textContent).toContain("0/2");
+    expect(homeCard?.textContent).toContain("Missing (2)");
+    const flagged = findElements(
+      homeCard as TestElement,
+      (element) =>
+        element.tagName === "LI" && element.textContent.includes("Rode out")
+    );
+    expect(flagged.map((row) => row.textContent)).toEqual([
+      expect.stringContaining("Kari Nordmann"),
+    ]);
+  });
+
+  test("an Out tick and a Home tick for the same person are busy apart", async () => {
+    let release: () => void = () => undefined;
+    tickFromAdmin.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () =>
+            resolve({
+              ok: true,
+              onBoard: 2,
+              person: {
+                at: "2027-01-24T07:20:00.000Z",
+                checkedIn: true,
+                method: "manual",
+                name: "Ola Hansen",
+                participantId: "ola",
+                phone: "+47 910 00 002",
+                rodeOut: false,
+              },
+              total: 2,
+            });
+        })
+    );
+    const container = await mounter.mount(LiveBoard, props);
+    await click(findByAriaLabel(container, "Check in Ola Hansen"));
+    await click(findButton(container, "Home"));
+    // The Out tick is still saving; Ola's Home button isn't busy.
+    expect(
+      findByAriaLabel(container, "Check in Ola Hansen").hasAttribute("disabled")
+    ).toBe(false);
+    await click(findByAriaLabel(container, "Check in Ola Hansen"));
+    expect(tickFromAdmin).toHaveBeenCalledTimes(2);
+    expect(tickFromAdmin).toHaveBeenLastCalledWith("b1", {
+      busId: "b2",
+      leg: "home",
+      participantId: "ola",
+      undo: false,
+    });
+    release();
   });
 
   test("ticks and undoes", async () => {

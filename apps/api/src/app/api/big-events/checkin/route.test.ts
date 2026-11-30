@@ -87,6 +87,28 @@ describe("GET /api/big-events/checkin", () => {
     });
   });
 
+  it("orders the buses by number, Bus 2 before Bus 10", async () => {
+    checkinAccessFor.mockResolvedValue([
+      { bigEventId: "e1", busIds: "all", name: "Winter Games", slug: "wg" },
+    ]);
+    listAll.mockResolvedValue([
+      bus("b10", "Bus 10"),
+      bus("b2", "Bus 2"),
+      bus("b1", "Bus 1"),
+    ]);
+
+    const response = await call();
+    const body = (await response.json()) as {
+      events: { buses: { name: string }[] }[];
+    };
+
+    expect(body.events[0]?.buses.map((row) => row.name)).toEqual([
+      "Bus 1",
+      "Bus 2",
+      "Bus 10",
+    ]);
+  });
+
   it("answers 403 when I have no access", async () => {
     checkinAccessFor.mockResolvedValue([]);
 

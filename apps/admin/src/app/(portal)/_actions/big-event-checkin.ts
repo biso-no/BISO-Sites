@@ -6,13 +6,15 @@ import {
   BusNotFoundError,
   loadBus,
 } from "@repo/shared/big-events/checkin/bus-list";
-import { checkinGrantStatus } from "@repo/shared/big-events/checkin/grant-status";
+import {
+  checkinGrantStatus,
+  grantEndsAt,
+} from "@repo/shared/big-events/checkin/grant-status";
 import { tick } from "@repo/shared/big-events/checkin/tick";
 import type { BigEventCheckinGrantRow } from "@repo/shared/big-events/types";
 import { requireAuth } from "@/lib/authorization";
 import {
   canGrantEveryBus,
-  canManageCheckinGrant,
   canManageGroup,
   canSeeCheckinGrant,
   canSeeGroup,
@@ -23,6 +25,7 @@ import {
   type FoundBigEvent,
   inviteAndStamp,
   manageableGrant,
+  saveInvite,
 } from "@/lib/big-events/checkin/grant-flow.server";
 import {
   type CheckinGrantView,
@@ -41,6 +44,7 @@ import {
 } from "@/lib/big-events/checkin/grants";
 import type {
   CheckinBoard,
+  CheckinEmailAnswer,
   CheckinGrantAnswer,
   CheckinGrantsList,
   CheckinInviteAnswer,
@@ -48,11 +52,9 @@ import type {
 } from "@/lib/big-events/checkin/results";
 import {
   busesById,
-  createGrant,
   findOrCreateUser,
   listEventBuses,
   listEventGrants,
-  listUserGrants,
   updateGrant,
   withAccountNames,
 } from "@/lib/big-events/checkin/store";
@@ -139,15 +141,18 @@ export async function listCheckinGrants(
 /**
  * Gives someone check-in access by email: finds or creates their account,
  * saves the grant and emails the invite (plan K2). Which buses the caller
- * may name is `planCheckinGrant`'s call (ruling R10). An active grant for the
- * same account that the caller may manage is changed instead of adding a
- * second one. A failed email keeps the grant (`emailed: false`).
+ * may name is `planCheckinGrant`'s call (ruling R10). When the account has an
+ * active grant the caller may manage, the invite adds to it (`merged`, ruling
+ * R13); a grant the caller can't manage is never changed, and they get a new
+ * one instead. Access that would already be over is refused (`ended`). A
+ * failed email keeps the grant (`emailed: false`).
  */
 export async function inviteCheckinHelper(
   bigEventId: string,
   input: CheckinInviteInput
 ): Promise<
-  CheckinInviteAnswer | CheckinRefusal<"invalid" | "no_access" | "not_found">
+  | CheckinInviteAnswer
+  | CheckinRefusal<"ended" | "invalid" | "no_access" | "not_found">
 > {
   const ctx = await requireAuth();
   const found = await getBigEvent(bigEventId);
@@ -169,55 +174,55 @@ export async function inviteCheckinHelper(
   if (!plan.ok) {
     return plan;
   }
+  const fallbackExpiry = defaultGrantExpiry(found.event);
+  // After the big event's end + 1 day every end has passed, the default too.
+  const endsAt = grantEndsAt(
+    { expires_at: plan.expiresAt ?? fallbackExpiry },
+    found.event
+  );
+  if (endsAt <= now.getTime()) {
+    return refuse("ended");
+  }
 
   const userId = await findOrCreateUser(users, plan.email, plan.name);
-  const existing = (await listUserGrants(db, bigEventId, userId)).find(
-    (row) =>
-      checkinGrantStatus(row, found.event, now) === "active" &&
-      canManageCheckinGrant(found.access, row, buses)
-  );
-  const fallbackExpiry = defaultGrantExpiry(found.event);
-  let saved: BigEventCheckinGrantRow;
-  if (existing) {
-    // No end chosen on a new invite keeps the grant's end.
-    const patch = {
-      bus_ids: plan.busIds,
-      email: plan.email,
-      expires_at: plan.expiresAt ?? existing.expires_at ?? fallbackExpiry,
-      name: plan.name ?? existing.name,
-    };
-    await updateGrant(db, existing.$id, patch);
-    saved = { ...existing, ...patch };
-  } else {
-    saved = await createGrant(db, {
-      big_event_id: bigEventId,
-      bus_ids: plan.busIds,
-      email: plan.email,
-      expires_at: plan.expiresAt ?? fallbackExpiry,
-      granted_by: ctx.userId,
-      invited_at: null,
-      name: plan.name,
-      revoked_at: null,
-      user_id: userId,
-    });
+  if (!userId) {
+    return refuse("invalid");
   }
+  const { merged, saved } = await saveInvite({
+    buses,
+    db,
+    found,
+    grantedBy: ctx.userId,
+    now,
+    plan,
+    userId,
+  });
 
   const { emailed, grant } = await inviteAndStamp(ctx, found, buses, saved);
   await auditGrant(ctx, "big_event.checkin_grant.invite", grant, {
-    bus_ids: plan.busIds,
+    bus_ids: grant.bus_ids,
     emailed,
     expires_at: grant.expires_at,
-    updated: Boolean(existing),
+    updated: merged,
   });
   revalidateBigEvent(bigEventId);
-  return { emailed, grant: viewOf(grant, found, buses, now), ok: true };
+  return {
+    emailed,
+    grant: viewOf(grant, found, buses, now),
+    merged,
+    ok: true,
+  };
 }
 
-/** Emails an active grant's invite again. */
+/**
+ * Emails an active grant's invite again: an ended one is refused (`ended`),
+ * a revoked one is `invalid`.
+ */
 export async function resendCheckinInvite(
   grantId: string
 ): Promise<
-  CheckinInviteAnswer | CheckinRefusal<"invalid" | "no_access" | "not_found">
+  | CheckinEmailAnswer
+  | CheckinRefusal<"ended" | "invalid" | "no_access" | "not_found">
 > {
   const ctx = await requireAuth();
   const found = await manageableGrant(grantId);
@@ -225,7 +230,11 @@ export async function resendCheckinInvite(
     return found;
   }
   const now = new Date();
-  if (checkinGrantStatus(found.grant, found.found.event, now) !== "active") {
+  const status = checkinGrantStatus(found.grant, found.found.event, now);
+  if (status === "expired") {
+    return refuse("ended");
+  }
+  if (status !== "active") {
     return refuse("invalid");
   }
   const { emailed, grant } = await inviteAndStamp(

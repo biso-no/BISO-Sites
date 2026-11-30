@@ -83,6 +83,7 @@ const list: CheckinGrantsList = {
 const answer = (email: string): CheckinInviteAnswer => ({
   emailed: true,
   grant: { ...kari, email, id: "new" },
+  merged: false,
   ok: true,
 });
 
@@ -173,11 +174,22 @@ describe("HelpersSection", () => {
     const container = await mounter.mount(HelpersSection, props);
     await click(findButton(container, "Add someone"));
     const dialog = byRole(container, "dialog");
-    expect(findButton(dialog, "All buses").getAttribute("aria-pressed")).toBe(
-      "true"
+    // Nothing is chosen at first, not even for full access (ruling R14).
+    for (const name of ["All buses", "Bus 2", "Bus 4"]) {
+      expect(findButton(dialog, name).getAttribute("aria-pressed")).toBe(
+        "false"
+      );
+    }
+    // The bus pills are one named group.
+    const [group] = findElements(
+      dialog,
+      (element) => element.tagName === "FIELDSET"
     );
+    expect(group?.getAttribute("aria-label")).toBe("Buses");
+    expect(group?.textContent).toContain("Bus 2");
     await type(findByAriaLabel(dialog, "Email"), "ola@biso.no");
     await type(findByAriaLabel(dialog, "Name"), "Ola Hansen");
+    await click(findButton(dialog, "All buses"));
     await click(findButton(dialog, "Bus 2"));
     expect(findButton(dialog, "All buses").getAttribute("aria-pressed")).toBe(
       "false"
@@ -201,6 +213,55 @@ describe("HelpersSection", () => {
     ).toHaveLength(0);
   });
 
+  test("an empty bus choice isn't sent", async () => {
+    const container = await mounter.mount(HelpersSection, props);
+    await click(findButton(container, "Add someone"));
+    const dialog = byRole(container, "dialog");
+    await type(findByAriaLabel(dialog, "Email"), "ola@biso.no");
+    await submit(dialog);
+    expect(inviteCheckinHelper).not.toHaveBeenCalled();
+    expect(dialog.textContent).toContain("Choose at least one bus.");
+  });
+
+  test("inviting someone who already has access says what they have now", async () => {
+    inviteCheckinHelper.mockImplementationOnce(async () => ({
+      emailed: true,
+      grant: {
+        ...kari,
+        allBuses: false,
+        buses: [
+          { id: "b2", name: "Bus 2" },
+          { id: "b4", name: "Bus 4" },
+        ],
+      },
+      merged: true,
+      ok: true,
+    }));
+    const container = await mounter.mount(HelpersSection, props);
+    await click(findButton(container, "Add someone"));
+    const dialog = byRole(container, "dialog");
+    await type(findByAriaLabel(dialog, "Email"), "kari@biso.no");
+    await click(findButton(dialog, "Bus 4"));
+    await submit(dialog);
+    expect(toast.success).toHaveBeenCalledWith(
+      "Kari Nordmann already had access. Their buses are now: Bus 2, Bus 4."
+    );
+  });
+
+  test("an invite for access that has already ended says so", async () => {
+    inviteCheckinHelper.mockImplementationOnce(async () => ({
+      error: "ended",
+      ok: false,
+    }));
+    const container = await mounter.mount(HelpersSection, props);
+    await click(findButton(container, "Add someone"));
+    const dialog = byRole(container, "dialog");
+    await type(findByAriaLabel(dialog, "Email"), "ola@biso.no");
+    await click(findButton(dialog, "Bus 2"));
+    await submit(dialog);
+    expect(toast.error).toHaveBeenCalledWith("This access has already ended.");
+  });
+
   test("the invite is sent once, however often it is clicked", async () => {
     let release: () => void = () => undefined;
     inviteCheckinHelper.mockImplementationOnce(
@@ -213,6 +274,7 @@ describe("HelpersSection", () => {
     await click(findButton(container, "Add someone"));
     const dialog = byRole(container, "dialog");
     await type(findByAriaLabel(dialog, "Email"), "ola@biso.no");
+    await click(findButton(dialog, "Bus 2"));
     await submit(dialog);
     await submit(dialog);
     expect(inviteCheckinHelper).toHaveBeenCalledTimes(1);
@@ -250,8 +312,8 @@ describe("HelpersSection", () => {
     const container = await mounter.mount(HelpersSection, props);
     const row = rowWith(container, "Nils Hansen");
     expect(row.textContent).toContain("Bus 4");
-    expect(row.textContent).toContain("No access yet");
-    await click(findByAriaLabel(row, "Give the bus contact on Bus 4 access"));
+    expect(row.textContent).toContain("Not linked to an account");
+    await click(findByAriaLabel(row, "Give the bus contact access: Bus 4"));
     const dialog = byRole(container, "dialog");
     expect(findByAriaLabel(dialog, "Name").value).toBe("Nils Hansen");
     expect(findButton(dialog, "Bus 4").getAttribute("aria-pressed")).toBe(
@@ -302,9 +364,7 @@ describe("HelpersSection", () => {
 
   test("resends, and says why when it can't", async () => {
     const container = await mounter.mount(HelpersSection, props);
-    await click(
-      findByAriaLabel(container, "Resend the invite to Kari Nordmann")
-    );
+    await click(findByAriaLabel(container, "Resend: Kari Nordmann"));
     expect(resendCheckinInvite).toHaveBeenCalledWith("g1");
     expect(toast.success).toHaveBeenCalledWith("Invite sent again");
 
@@ -312,11 +372,18 @@ describe("HelpersSection", () => {
       error: "invalid",
       ok: false,
     }));
-    await click(
-      findByAriaLabel(container, "Resend the invite to Kari Nordmann")
-    );
+    await click(findByAriaLabel(container, "Resend: Kari Nordmann"));
     expect(toast.error).toHaveBeenCalledWith(
       "This access has ended, so there's nothing to resend."
+    );
+
+    resendCheckinInvite.mockImplementationOnce(async () => ({
+      error: "ended",
+      ok: false,
+    }));
+    await click(findByAriaLabel(container, "Resend: Kari Nordmann"));
+    expect(toast.error).toHaveBeenLastCalledWith(
+      "This access has already ended."
     );
   });
 

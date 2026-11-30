@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { CheckinGrantView } from "@/lib/big-events/checkin/grants";
 import { PortalButton } from "../../../../_components/portal-button";
 import { STUDIO } from "../../../../_components/studio";
-import { osloWhen } from "./checkin-text";
+import { grantBusesText, osloWhen } from "./checkin-text";
 
 const STATUS_COLOR: Record<CheckinGrantStatus, string> = {
   active: STUDIO.leaf,
@@ -63,16 +63,10 @@ export function GrantRow({
     grant.status === "revoked"
       ? (grant.revokedAt ?? grant.expiresAt)
       : grant.expiresAt;
-  const buses = grant.allBuses
-    ? t("allBuses")
-    : [
-        ...grant.buses.map((bus) => bus.name),
-        grant.otherCampusBuses > 0
-          ? t("otherCampusBuses", { count: grant.otherCampusBuses })
-          : null,
-      ]
-        .filter(Boolean)
-        .join(", ");
+  const buses = grantBusesText(grant, {
+    allBuses: t("allBuses"),
+    otherCampus: (count) => t("otherCampusBuses", { count }),
+  });
   const when = osloWhen(endedAt, locale);
 
   return (

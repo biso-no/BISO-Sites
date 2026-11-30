@@ -27,7 +27,12 @@ import {
  * "use server".
  */
 
-export type CheckinError = "invalid" | "no_access" | "not_found" | "not_on_bus";
+export type CheckinError =
+  | "ended"
+  | "invalid"
+  | "no_access"
+  | "not_found"
+  | "not_on_bus";
 
 export interface CheckinRefusal<E extends CheckinError = CheckinError> {
   error: E;
@@ -147,6 +152,36 @@ export function planCheckinGrant(
     }
   }
   return { busIds, email, expiresAt, name, ok: true };
+}
+
+/** The fields an invite sets on an existing grant. */
+export type GrantPatch = Pick<
+  BigEventCheckinGrantRow,
+  "bus_ids" | "email" | "expires_at" | "name"
+>;
+
+/**
+ * What a new invite makes of an active grant the caller may manage (ruling
+ * R13): re-inviting adds and never narrows. Every bus stays every bus, and
+ * choosing every bus gives every bus; otherwise the buses are joined. The
+ * later end is kept, a missing end counting as `defaultEnd`. Narrowing is
+ * Fjern (revoke), then a new invite.
+ */
+export function mergeIntoGrant(
+  existing: Pick<BigEventCheckinGrantRow, "bus_ids" | "expires_at" | "name">,
+  plan: Pick<PlannedGrant, "busIds" | "email" | "expiresAt" | "name">,
+  defaultEnd: string
+): GrantPatch {
+  const own = existing.bus_ids ?? [];
+  const everyBus = own.length === 0 || plan.busIds.length === 0;
+  const current = existing.expires_at ?? defaultEnd;
+  const chosen = plan.expiresAt ?? defaultEnd;
+  return {
+    bus_ids: everyBus ? [] : [...new Set([...own, ...plan.busIds])],
+    email: plan.email,
+    expires_at: Date.parse(chosen) > Date.parse(current) ? chosen : current,
+    name: plan.name ?? existing.name,
+  };
 }
 
 export interface CheckinBusRef {

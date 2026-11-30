@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@repo/api/server";
+import { checkinGrantStatus } from "@repo/shared/big-events/checkin/grant-status";
 import type {
   BigEventCheckinGrantRow,
   BigEventGroupRow,
@@ -9,14 +10,29 @@ import type {
 import { getBigEvent } from "@/app/(portal)/_actions/big-events";
 import type { UserAuthContext } from "@/lib/authorization";
 import { canManageCheckinGrant } from "@/lib/big-events/access";
-import type { GrantedAccess } from "@/lib/big-events/action-helpers";
-import { type CheckinRefusal, checkinIdSchema, refuse } from "./grants";
+import type { AdminDb, GrantedAccess } from "@/lib/big-events/action-helpers";
+import {
+  type CheckinRefusal,
+  checkinIdSchema,
+  defaultGrantExpiry,
+  mergeIntoGrant,
+  type PlannedGrant,
+  refuse,
+} from "./grants";
 import { sendCheckinInvite } from "./invite.server";
-import { busesById, listEventBuses, readGrant, updateGrant } from "./store";
+import {
+  busesById,
+  createGrant,
+  listEventBuses,
+  listUserGrants,
+  readGrant,
+  updateGrant,
+} from "./store";
 
 /**
- * The steps the grant actions share: emailing an invite, and finding a grant
- * the caller may resend or revoke. Plain module: no "use server".
+ * The steps the grant actions share: saving an invite, emailing it, and
+ * finding a grant the caller may resend or revoke. Plain module: no
+ * "use server".
  */
 
 export interface FoundBigEvent {
@@ -25,6 +41,47 @@ export interface FoundBigEvent {
 }
 
 export type BusMap = Map<string, BigEventGroupRow>;
+
+/**
+ * Saves an invite for the account (ruling R13): it adds to an active grant
+ * of theirs the caller may manage (`merged`), and is a new grant otherwise,
+ * so a grant the caller can't manage is never changed.
+ */
+export async function saveInvite(input: {
+  buses: BusMap;
+  db: AdminDb;
+  found: FoundBigEvent;
+  grantedBy: string;
+  now: Date;
+  plan: PlannedGrant;
+  userId: string;
+}): Promise<{ merged: boolean; saved: BigEventCheckinGrantRow }> {
+  const { buses, db, found, now, plan, userId } = input;
+  const fallbackExpiry = defaultGrantExpiry(found.event);
+  const grants = await listUserGrants(db, found.event.$id, userId);
+  const existing = grants.find(
+    (row) =>
+      checkinGrantStatus(row, found.event, now) === "active" &&
+      canManageCheckinGrant(found.access, row, buses)
+  );
+  if (existing) {
+    const patch = mergeIntoGrant(existing, plan, fallbackExpiry);
+    await updateGrant(db, existing.$id, patch);
+    return { merged: true, saved: { ...existing, ...patch } };
+  }
+  const saved = await createGrant(db, {
+    big_event_id: found.event.$id,
+    bus_ids: plan.busIds,
+    email: plan.email,
+    expires_at: plan.expiresAt ?? fallbackExpiry,
+    granted_by: input.grantedBy,
+    invited_at: null,
+    name: plan.name,
+    revoked_at: null,
+    user_id: userId,
+  });
+  return { merged: false, saved };
+}
 
 /** Emails the invite and stamps `invited_at` when it went out. */
 export async function inviteAndStamp(

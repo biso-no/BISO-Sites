@@ -12,7 +12,7 @@ import {
 } from "../../../../_actions/big-event-checkin";
 import { SERIF_STACK, STUDIO } from "../../../../_components/studio";
 import { Pill } from "../../messages/_components/ui";
-import { BusCard, type TickTarget } from "./bus-card";
+import { BusCard, type TickTarget, tickKey } from "./bus-card";
 import { refusalKey } from "./checkin-text";
 import { useRefreshWhileVisible } from "./use-refresh-while-visible";
 
@@ -74,7 +74,8 @@ export function LiveBoard({
   const setBusyKeys = () => setBusy(new Set(inFlight.current));
 
   async function tick(busId: string, person: TickTarget, undo: boolean) {
-    const key = `${busId}:${person.participantId}`;
+    // The leg is part of the key: an Out and a Home tick are apart (R15).
+    const key = tickKey(busId, leg, person.participantId);
     // A second click while the first is saving does nothing.
     if (inFlight.current.has(key)) {
       return;

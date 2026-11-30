@@ -296,7 +296,12 @@ describe("who can check in", () => {
     expect(board.buses.map((row) => row.id)).toEqual(["Bergen 1"]);
     expect(board.buses[0]?.legs.out).toEqual({
       missing: [
-        { name: "ola Nordmann", participantId: "ola", phone: "+47 ola" },
+        {
+          name: "ola Nordmann",
+          participantId: "ola",
+          phone: "+47 ola",
+          rodeOut: false,
+        },
       ],
       onBoard: 0,
       onBoardPeople: [],
@@ -349,6 +354,7 @@ describe("who can check in", () => {
     expect(result).toMatchObject({
       emailed: true,
       grant: { allBuses: true, expiresAt: DAY_AFTER_END, status: "active" },
+      merged: false,
       ok: true,
     });
     expect(users.create).not.toHaveBeenCalled();
@@ -378,19 +384,128 @@ describe("who can check in", () => {
     expect(logged).not.toContain("mail.example");
     expect(logged).not.toContain("Helper");
 
-    // Inviting again changes the active grant instead of adding one.
+    // Inviting again adds to the active grant: all buses stay all buses,
+    // and the later end is kept (ruling R13).
     const again = await inviteCheckinHelper("b1", {
       busIds: ["Buss 1"],
       email: "helper@mail.example",
       expiresAt: "2027-01-26T00:00:00.000Z",
     });
-    expect(again).toMatchObject({ emailed: true, ok: true });
+    expect(again).toMatchObject({
+      emailed: true,
+      grant: { allBuses: true, expiresAt: DAY_AFTER_END },
+      merged: true,
+      ok: true,
+    });
     expect(fake.rows(GRANTS)).toHaveLength(1);
     expect(fake.rows(GRANTS)[0]).toMatchObject({
-      bus_ids: ["Buss 1"],
-      expires_at: "2027-01-26T00:00:00.000Z",
+      bus_ids: [],
+      expires_at: DAY_AFTER_END,
       name: "Helper",
     });
+  });
+
+  test("re-inviting adds buses and never shortens access", async () => {
+    seed({
+      [GRANTS]: [
+        grant("g1", "wg", {
+          bus_ids: ["Bergen 1"],
+          expires_at: "2027-01-25T12:00:00.000Z",
+        }),
+      ],
+    });
+    users.list.mockImplementation(async () => ({
+      total: 1,
+      users: [{ $id: "u-helper" }],
+    }));
+
+    // Union of the buses; the later end wins.
+    const added = await inviteCheckinHelper("wg", {
+      busIds: ["Oslo 1"],
+      email: "helper@mail.example",
+      expiresAt: "2027-01-26T12:00:00.000Z",
+    });
+    expect(added).toMatchObject({
+      grant: {
+        allBuses: false,
+        buses: [
+          { id: "Bergen 1", name: "Bergen 1" },
+          { id: "Oslo 1", name: "Oslo 1" },
+        ],
+        expiresAt: "2027-01-26T12:00:00.000Z",
+        id: "g1",
+      },
+      merged: true,
+      ok: true,
+    });
+    expect(fake.rows(GRANTS)).toEqual([
+      expect.objectContaining({
+        $id: "g1",
+        bus_ids: ["Bergen 1", "Oslo 1"],
+        expires_at: "2027-01-26T12:00:00.000Z",
+      }),
+    ]);
+
+    // An earlier end and a bus they already have change nothing.
+    await inviteCheckinHelper("wg", {
+      busIds: ["Oslo 1"],
+      email: "helper@mail.example",
+      expiresAt: "2027-01-21T12:00:00.000Z",
+    });
+    expect(fake.rows(GRANTS)[0]).toMatchObject({
+      bus_ids: ["Bergen 1", "Oslo 1"],
+      expires_at: "2027-01-26T12:00:00.000Z",
+    });
+
+    // All buses makes it all buses; no end chosen means the default end.
+    const all = await inviteCheckinHelper("wg", {
+      busIds: [],
+      email: "helper@mail.example",
+    });
+    expect(all).toMatchObject({
+      grant: { allBuses: true, expiresAt: DAY_AFTER_END },
+      merged: true,
+    });
+    expect(fake.rows(GRANTS)).toHaveLength(1);
+    expect(fake.rows(GRANTS)[0]).toMatchObject({
+      bus_ids: [],
+      expires_at: DAY_AFTER_END,
+    });
+  });
+
+  test("a campus admin's re-invite merges only into a grant they manage", async () => {
+    seed({
+      [GRANTS]: [
+        grant("g-mixed", "wg", { bus_ids: ["Bergen 1", "Oslo 1"] }),
+        grant("g-bergen", "wg", {
+          bus_ids: ["Bergen 1"],
+          expires_at: "2027-01-25T12:00:00.000Z",
+        }),
+      ],
+    });
+    users.list.mockImplementation(async () => ({
+      total: 1,
+      users: [{ $id: "u-helper" }],
+    }));
+    currentCtx = bergenAdmin;
+    expect(
+      await inviteCheckinHelper("wg", {
+        busIds: ["Bergen 1"],
+        email: "helper@mail.example",
+      })
+    ).toMatchObject({ grant: { id: "g-bergen" }, merged: true, ok: true });
+    expect(fake.rows(GRANTS)).toEqual([
+      expect.objectContaining({
+        $id: "g-mixed",
+        bus_ids: ["Bergen 1", "Oslo 1"],
+        expires_at: DAY_AFTER_END,
+      }),
+      expect.objectContaining({
+        $id: "g-bergen",
+        bus_ids: ["Bergen 1"],
+        expires_at: DAY_AFTER_END,
+      }),
+    ]);
   });
 
   test("a new address gets an account; a failed email keeps the grant", async () => {
@@ -533,16 +648,41 @@ describe("who can check in", () => {
   });
 
   test("a campus admin's invite doesn't change a grant they can't manage", async () => {
-    seed({ [GRANTS]: [grant("g-all", "b1", { user_id: "u-new" })] });
+    seed({
+      [GRANTS]: [
+        grant("g-all", "b1", { user_id: "u-new" }),
+        grant("g-mixed", "wg", {
+          bus_ids: ["Bergen 1", "Oslo 1"],
+          expires_at: "2027-01-25T12:00:00.000Z",
+          user_id: "u-new",
+        }),
+      ],
+    });
     currentCtx = bergenAdmin;
     expect(
       await inviteCheckinHelper("b1", {
         busIds: ["Buss 1"],
         email: "helper@mail.example",
       })
-    ).toMatchObject({ ok: true });
-    expect(fake.rows(GRANTS)).toHaveLength(2);
+    ).toMatchObject({ merged: false, ok: true });
+    expect(
+      await inviteCheckinHelper("wg", {
+        busIds: ["Bergen 1"],
+        email: "helper@mail.example",
+      })
+    ).toMatchObject({ merged: false, ok: true });
+    // A new grant for the caller's buses each time; the others are as they were.
+    expect(fake.rows(GRANTS)).toHaveLength(4);
     expect(fake.rows(GRANTS)[0]).toMatchObject({ $id: "g-all", bus_ids: [] });
+    expect(fake.rows(GRANTS)[1]).toMatchObject({
+      $id: "g-mixed",
+      bus_ids: ["Bergen 1", "Oslo 1"],
+      expires_at: "2027-01-25T12:00:00.000Z",
+    });
+    expect(fake.rows(GRANTS).slice(2)).toEqual([
+      expect.objectContaining({ big_event_id: "b1", bus_ids: ["Buss 1"] }),
+      expect.objectContaining({ big_event_id: "wg", bus_ids: ["Bergen 1"] }),
+    ]);
     expect(await revokeCheckinGrant("g-all")).toEqual({
       error: "no_access",
       ok: false,
@@ -551,6 +691,86 @@ describe("who can check in", () => {
       error: "no_access",
       ok: false,
     });
+  });
+
+  test("access that has already ended is refused, and nothing is emailed", async () => {
+    seed({
+      [GRANTS]: [
+        grant("g-old", "b1", {
+          bus_ids: ["Buss 1"],
+          expires_at: "2027-01-19T12:00:00.000Z",
+        }),
+      ],
+    });
+    // The grant's own end has passed.
+    expect(await resendCheckinInvite("g-old")).toEqual({
+      error: "ended",
+      ok: false,
+    });
+
+    // After the big event's end + 1 day, even the untouched default has passed.
+    setSystemTime(new Date("2027-01-29T12:00:00.000Z"));
+    for (const expiresAt of [null, "2027-02-10T12:00:00.000Z"]) {
+      expect(
+        await inviteCheckinHelper("b1", {
+          busIds: ["Buss 1"],
+          email: "helper@mail.example",
+          expiresAt,
+        })
+      ).toEqual({ error: "ended", ok: false });
+    }
+    expect(fake.rows(GRANTS)).toHaveLength(1);
+    expect(users.list).not.toHaveBeenCalled();
+    expect(users.create).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(logAuditEvent).not.toHaveBeenCalled();
+  });
+
+  test("an address Appwrite refuses is invalid; a 409 race finds the account", async () => {
+    users.create.mockImplementationOnce(() =>
+      Promise.reject(Object.assign(new Error("Invalid email"), { code: 400 }))
+    );
+    expect(
+      await inviteCheckinHelper("b1", {
+        busIds: ["Buss 1"],
+        email: "odd@mail.example",
+      })
+    ).toEqual({ error: "invalid", ok: false });
+    expect(fake.rows(GRANTS)).toEqual([]);
+    expect(sendEmail).not.toHaveBeenCalled();
+
+    // Someone else created the account between the lookup and the create.
+    users.list
+      .mockImplementationOnce(async () => ({ total: 0, users: [] }))
+      .mockImplementationOnce(async () => ({
+        total: 1,
+        users: [{ $id: "u-race" }],
+      }));
+    users.create.mockImplementationOnce(() =>
+      Promise.reject(
+        Object.assign(new Error("User already exists"), { code: 409 })
+      )
+    );
+    expect(
+      await inviteCheckinHelper("b1", {
+        busIds: ["Buss 1"],
+        email: "race@mail.example",
+      })
+    ).toMatchObject({ merged: false, ok: true });
+    expect(fake.rows(GRANTS)).toEqual([
+      expect.objectContaining({ user_id: "u-race" }),
+    ]);
+
+    // Anything else still fails loudly.
+    users.create.mockImplementationOnce(() =>
+      Promise.reject(Object.assign(new Error("down"), { code: 503 }))
+    );
+    await expect(
+      inviteCheckinHelper("b1", {
+        busIds: ["Buss 1"],
+        email: "later@mail.example",
+      })
+    ).rejects.toThrow("down");
   });
 
   test("revoke stops access", async () => {

@@ -12,13 +12,16 @@ interface BusContactsProps {
   contacts: CheckinContactView[];
   /** Absent for callers who may not give access. */
   onGive?: (bus: GrantableBus) => void;
-  /** Buses whose contact has a name but no access yet (ruling R9). */
+  /**
+   * Buses whose contact has a name but no linked account (ruling R9). They
+   * may have access by invite already; inviting again only adds (R13).
+   */
   waiting: GrantableBus[];
 }
 
 /**
- * The bus contacts: the automatic ones read-only, and those without
- * access with "Give the bus contact access", which opens the add form
+ * The bus contacts: the automatic ones read-only, and those not linked to
+ * an account with "Give the bus contact access", which opens the add form
  * with their name and their bus.
  */
 export function BusContacts({ contacts, onGive, waiting }: BusContactsProps) {
@@ -71,7 +74,7 @@ export function BusContacts({ contacts, onGive, waiting }: BusContactsProps) {
                   {bus.contactName}
                 </p>
                 <p className="text-xs" style={{ color: STUDIO.ink3 }}>
-                  {bus.name} · {t("noAccess")}
+                  {bus.name} · {t("notLinked")}
                 </p>
               </div>
               <PortalButton

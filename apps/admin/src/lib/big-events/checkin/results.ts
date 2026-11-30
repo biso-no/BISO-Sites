@@ -29,9 +29,17 @@ export interface CheckinGrantAnswer {
   ok: true;
 }
 
-export interface CheckinInviteAnswer extends CheckinGrantAnswer {
+export interface CheckinEmailAnswer extends CheckinGrantAnswer {
   /** False when the email couldn't be sent; the grant is kept. */
   emailed: boolean;
+}
+
+export interface CheckinInviteAnswer extends CheckinEmailAnswer {
+  /**
+   * The account already had access the caller manages, and the invite added
+   * to it (ruling R13): `grant` shows the buses they have now.
+   */
+  merged: boolean;
 }
 
 export interface CheckinBoardBus extends BoardBus {

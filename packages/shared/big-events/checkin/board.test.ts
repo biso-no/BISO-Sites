@@ -73,11 +73,13 @@ describe("checkinBoard", () => {
       name: "Ola Hansen",
       participantId: "ola",
       phone: "+4791000002",
+      rodeOut: false,
     };
     const kari = {
       name: "Kari Nordmann",
       participantId: "kari",
       phone: "+4791000001",
+      rodeOut: false,
     };
     expect(board).toEqual({
       buses: [
@@ -86,7 +88,8 @@ describe("checkinBoard", () => {
           id: "b2",
           legs: {
             home: {
-              missing: [kari, ola],
+              // Kari rode out; Ola's out check-in was undone.
+              missing: [{ ...kari, rodeOut: true }, ola],
               onBoard: 0,
               onBoardPeople: [],
               total: 2,
@@ -150,6 +153,7 @@ describe("checkinBoard", () => {
                   name: "Berit Bergensen",
                   participantId: "berit",
                   phone: "+47 berit",
+                  rodeOut: true,
                 },
               ],
               onBoard: 0,
@@ -179,7 +183,12 @@ describe("checkinBoard", () => {
             home: { missing: [], onBoard: 0, onBoardPeople: [], total: 0 },
             out: {
               missing: [
-                { name: "Tor Ti", participantId: "tor", phone: "+47 tor" },
+                {
+                  name: "Tor Ti",
+                  participantId: "tor",
+                  phone: "+47 tor",
+                  rodeOut: false,
+                },
               ],
               onBoard: 0,
               onBoardPeople: [],
@@ -233,5 +242,62 @@ describe("checkinBoard", () => {
       },
     ]);
     expect(board.buses[0]?.legs.out.onBoardPeople).toEqual([]);
+  });
+  it("on the way home, people who rode out are missing first", async () => {
+    // Ola rode out on Bus 2; Kari never checked in on the way out.
+    seedCheckin(db, "c1", {
+      at: "2027-01-24T07:10:00.000Z",
+      group_id: "b2",
+      leg: "out",
+      participant_id: "ola",
+    });
+
+    const board = await checkinBoard({ busIds: ["b2"], db: asDb(db), event });
+
+    expect(board.buses[0]?.legs.home.missing).toEqual([
+      {
+        name: "Ola Hansen",
+        participantId: "ola",
+        phone: "+4791000002",
+        rodeOut: true,
+      },
+      {
+        name: "Kari Nordmann",
+        participantId: "kari",
+        phone: "+4791000001",
+        rodeOut: false,
+      },
+    ]);
+    // The way out never flags anyone.
+    expect(
+      board.buses[0]?.legs.out.missing.map((person) => person.rodeOut)
+    ).toEqual([false]);
+  });
+
+  it("counts a bus with more than 100 seats", async () => {
+    const extra = 120;
+    const boarded = 101;
+    for (let n = 0; n < extra; n += 1) {
+      const id = `p${String(n).padStart(3, "0")}`;
+      seedPerson(db, id, "Person", id);
+      seat(db, id, "b2", ["out"]);
+      if (n < boarded) {
+        seedCheckin(db, `c-${id}`, {
+          at: "2027-01-24T07:10:00.000Z",
+          group_id: "b2",
+          leg: "out",
+          participant_id: id,
+        });
+      }
+    }
+
+    const board = await checkinBoard({ busIds: ["b2"], db: asDb(db), event });
+
+    // Kari and Ola ride Bus 2 too; neither has checked in.
+    const out = board.buses[0]?.legs.out;
+    expect(out?.total).toBe(extra + 2);
+    expect(out?.onBoard).toBe(boarded);
+    expect(out?.onBoardPeople).toHaveLength(boarded);
+    expect(out?.missing).toHaveLength(extra - boarded + 2);
   });
 });

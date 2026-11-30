@@ -28,7 +28,7 @@ export function BusChoice({
   const t = useTranslations("adminPortal.bigEvents.checkin");
   return (
     <PortalField error={error} label={t("form.buses")} required>
-      <div className="flex flex-wrap gap-1.5">
+      <fieldset aria-label={t("form.buses")} className="flex flex-wrap gap-1.5">
         {canGrantAllBuses && (
           <Pill active={allBuses} onClick={onAll}>
             {t("helpers.allBuses")}
@@ -43,7 +43,7 @@ export function BusChoice({
             {bus.name}
           </Pill>
         ))}
-      </div>
+      </fieldset>
     </PortalField>
   );
 }

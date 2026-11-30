@@ -1,6 +1,7 @@
 import "server-only";
 
 import { ID, Query } from "@repo/api";
+import { appwriteErrorStatus } from "@repo/api/errors";
 import type { createAdminClient } from "@repo/api/server";
 import { BIG_EVENT_TABLES } from "@repo/shared/big-events/tables";
 import type {
@@ -21,6 +22,8 @@ type AdminUsers = Awaited<ReturnType<typeof createAdminClient>>["users"];
 
 const DATABASE_ID = "app";
 const GRANTS = BIG_EVENT_TABLES.checkinGrants;
+const BAD_REQUEST = 400;
+const CONFLICT = 409;
 
 export function listEventBuses(
   db: AdminDb,
@@ -110,25 +113,48 @@ export async function updateGrant(
   );
 }
 
-/** The account with this email, created when there is none (as scanners). */
+async function findUserId(
+  users: AdminUsers,
+  email: string
+): Promise<string | null> {
+  const found = await users.list({
+    queries: [Query.equal("email", email), Query.limit(1)],
+  });
+  return found.users[0]?.$id ?? null;
+}
+
+/**
+ * The account with this email, created when there is none (as scanners).
+ * When it was created meanwhile (409), the new account is found again. Null
+ * when Appwrite refuses the address (400), or says it exists but it can't
+ * be found; other failures throw.
+ */
 export async function findOrCreateUser(
   users: AdminUsers,
   email: string,
   name: string | null
-): Promise<string> {
-  const found = await users.list({
-    queries: [Query.equal("email", email), Query.limit(1)],
-  });
-  const existing = found.users[0];
+): Promise<string | null> {
+  const existing = await findUserId(users, email);
   if (existing) {
-    return existing.$id;
+    return existing;
   }
-  const created = await users.create({
-    email,
-    name: name ?? undefined,
-    userId: ID.unique(),
-  });
-  return created.$id;
+  try {
+    const created = await users.create({
+      email,
+      name: name ?? undefined,
+      userId: ID.unique(),
+    });
+    return created.$id;
+  } catch (error) {
+    const status = appwriteErrorStatus(error);
+    if (status === CONFLICT) {
+      return await findUserId(users, email);
+    }
+    if (status === BAD_REQUEST) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 /** Bus contacts without a contact name get their account's name. */

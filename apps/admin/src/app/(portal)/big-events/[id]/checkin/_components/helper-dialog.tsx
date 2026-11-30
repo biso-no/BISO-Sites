@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { GrantableBus } from "@/lib/big-events/checkin/grants";
+import type { CheckinInviteAnswer } from "@/lib/big-events/checkin/results";
 import { inviteCheckinHelper } from "../../../../_actions/big-event-checkin";
 import { PortalButton } from "../../../../_components/portal-button";
 import {
@@ -23,6 +24,7 @@ import {
   type EndFields,
   endFieldsFrom,
   expiresAtFrom,
+  grantBusesText,
   isEmail,
   refusalKey,
 } from "./checkin-text";
@@ -73,7 +75,8 @@ export function HelperDialog(props: HelperDialogProps) {
   const tc = useTranslations("adminPortal.common");
   const [email, setEmail] = useState("");
   const [name, setName] = useState(props.prefill?.name ?? "");
-  const [allBuses, setAllBuses] = useState(canGrantAllBuses && !props.prefill);
+  // Nothing chosen at first, "All buses" neither (ruling R14).
+  const [allBuses, setAllBuses] = useState(false);
   const [chosen, setChosen] = useState(() => firstChoice(props));
   const [end, setEnd] = useState<EndFields>(() =>
     endFieldsFrom(defaultExpiresAt)
@@ -90,6 +93,26 @@ export function HelperDialog(props: HelperDialogProps) {
         : [...prev, busId]
     );
   };
+
+  /** What was saved. Re-inviting adds (ruling R13): say what they have now. */
+  function announce({ emailed, grant, merged }: CheckinInviteAnswer) {
+    if (merged) {
+      toast.success(
+        t("form.merged", {
+          buses: grantBusesText(grant, {
+            allBuses: t("helpers.allBuses"),
+            otherCampus: (count) => t("helpers.otherCampusBuses", { count }),
+          }),
+          name: grant.name ?? grant.email,
+        })
+      );
+    }
+    if (!emailed) {
+      toast.warning(t("helpers.notEmailed"));
+    } else if (!merged) {
+      toast.success(t("form.sent", { email: grant.email }));
+    }
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -126,11 +149,7 @@ export function HelperDialog(props: HelperDialogProps) {
           toast.error(t(`refusals.${refusalKey("invite", result.error)}`));
           return;
         }
-        if (result.emailed) {
-          toast.success(t("form.sent", { email: result.grant.email }));
-        } else {
-          toast.warning(t("helpers.notEmailed"));
-        }
+        announce(result);
         props.onSaved();
         props.onClose();
       } catch {

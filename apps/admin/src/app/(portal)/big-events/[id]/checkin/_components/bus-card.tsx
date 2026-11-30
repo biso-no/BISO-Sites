@@ -12,6 +12,7 @@ import {
 } from "../../../../_components/studio";
 import { LABEL_CLASS } from "../../messages/_components/ui";
 import { osloWhen } from "./checkin-text";
+import { OutlineBadge } from "./grant-row";
 
 const SPACES = /\s+/g;
 
@@ -31,7 +32,10 @@ interface PeopleProps {
   onTick: (person: TickTarget, undo: boolean) => void;
 }
 
-/** The people not on board yet, with their ticket phone and "Check in". */
+/**
+ * The people not on board yet, with their ticket phone and "Check in". On
+ * the way home those who rode out come first, tagged (plan K5).
+ */
 function MissingPeople({ board, canTick, isBusy, onTick }: PeopleProps) {
   const t = useTranslations("adminPortal.bigEvents.checkin.board");
   if (board.total === 0) {
@@ -61,8 +65,14 @@ function MissingPeople({ board, canTick, isBusy, onTick }: PeopleProps) {
             style={{ borderColor: STUDIO.rule }}
           >
             <div className="min-w-0">
-              <p className="font-medium text-sm" style={{ color: STUDIO.ink }}>
+              <p
+                className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium text-sm"
+                style={{ color: STUDIO.ink }}
+              >
                 {person.name}
+                {person.rodeOut && (
+                  <OutlineBadge color={STUDIO.sky}>{t("rodeOut")}</OutlineBadge>
+                )}
               </p>
               {person.phone ? (
                 <a
@@ -147,9 +157,18 @@ function OnBoardPeople({ board, canTick, isBusy, onTick }: PeopleProps) {
   );
 }
 
+/** The busy key of a tick: one person on one bus and leg. */
+export function tickKey(
+  busId: string,
+  leg: GroupLeg,
+  participantId: string
+): string {
+  return `${busId}:${leg}:${participantId}`;
+}
+
 interface BusCardProps {
   bus: CheckinBoardBus;
-  /** `busId:participantId` of the ticks being saved. */
+  /** `tickKey`s of the ticks being saved. */
   busy: ReadonlySet<string>;
   leg: GroupLeg;
   onTick: OnTick;
@@ -166,7 +185,7 @@ export function BusCard({ bus, busy, leg, onTick }: BusCardProps) {
   const people: PeopleProps = {
     board,
     canTick: bus.canTick,
-    isBusy: (participantId) => busy.has(`${bus.id}:${participantId}`),
+    isBusy: (participantId) => busy.has(tickKey(bus.id, leg, participantId)),
     onTick: (person, undo) => onTick(bus.id, person, undo),
   };
 

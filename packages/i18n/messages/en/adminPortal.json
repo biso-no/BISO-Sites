@@ -942,7 +942,7 @@
           "revoked": "Revoked"
         },
         "resend": "Resend",
-        "resendLabel": "Resend the invite to {name}",
+        "resendLabel": "Resend: {name}",
         "resent": "Invite sent again",
         "revoke": "Revoke",
         "revokeLabel": "Revoke access for {name}",
@@ -958,10 +958,10 @@
         "title": "Bus contacts",
         "help": "A bus contact with a BISO account can check people in on their own bus without being added.",
         "automatic": "Bus contact (automatic)",
-        "noAccess": "No access yet",
+        "notLinked": "Not linked to an account",
         "unnamed": "No name",
         "give": "Give the bus contact access",
-        "giveLabel": "Give the bus contact on {bus} access"
+        "giveLabel": "Give the bus contact access: {bus}"
       },
       "form": {
         "title": "Add someone who can check in",
@@ -970,11 +970,12 @@
         "name": "Name",
         "buses": "Buses",
         "ends": "Access ends",
-        "endsHelp": "Never later than the day after the big event.",
+        "endsHelp": "Never later than 24 hours after the big event ends.",
         "date": "date",
         "time": "time",
         "send": "Send invite",
         "sent": "Invite sent to {email}",
+        "merged": "{name} already had access. Their buses are now: {buses}.",
         "errors": {
           "email": "Write an email address, like name@example.com.",
           "buses": "Choose at least one bus.",
@@ -1003,6 +1004,7 @@
         "undo": "Undo",
         "undoLabel": "Undo check-in for {name}",
         "noPhone": "No phone",
+        "rodeOut": "Rode out",
         "method": {
           "scan": "scanned",
           "manual": "by hand"
@@ -1029,6 +1031,7 @@
           "not_found": "This bus is gone. Someone may have deleted it.",
           "not_on_bus": "This person isn't on this bus any more. The board is updated."
         },
+        "ended": "This access has already ended.",
         "failed": "Couldn't save. Try again, or reload the page."
       }
     }

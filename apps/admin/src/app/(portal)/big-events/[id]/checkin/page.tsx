@@ -39,16 +39,19 @@ export default async function BigEventCheckinPage({
   return (
     <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <HelpersSection bigEventId={found.event.$id} initial={grants} />
-      <LiveBoard
-        bigEventId={found.event.$id}
-        buses={board.buses}
-        initialLeg={defaultBoardLeg(
-          board.buses.map((bus) => bus.departsAt.home),
-          found.event.ends_at,
-          now
-        )}
-        loadedAt={now.toISOString()}
-      />
+      {/* On phones the board comes first: what organizers need on the day. */}
+      <div className="order-first min-w-0 xl:order-none">
+        <LiveBoard
+          bigEventId={found.event.$id}
+          buses={board.buses}
+          initialLeg={defaultBoardLeg(
+            board.buses.map((bus) => bus.departsAt.home),
+            found.event.ends_at,
+            now
+          )}
+          loadedAt={now.toISOString()}
+        />
+      </div>
     </div>
   );
 }

@@ -9,9 +9,9 @@ import type {
   CheckinRefusal,
 } from "@/lib/big-events/checkin/grants";
 import type {
+  CheckinEmailAnswer,
   CheckinGrantAnswer,
   CheckinGrantsList,
-  CheckinInviteAnswer,
 } from "@/lib/big-events/checkin/results";
 import {
   listCheckinGrants,
@@ -37,8 +37,8 @@ type DialogState = { key: number; prefill: HelperPrefill | null } | null;
 
 type GrantResult =
   | CheckinGrantAnswer
-  | CheckinInviteAnswer
-  | CheckinRefusal<"invalid" | "no_access" | "not_found">;
+  | CheckinEmailAnswer
+  | CheckinRefusal<"ended" | "invalid" | "no_access" | "not_found">;
 
 /**
  * "Who can check in" (plan K7): the helpers added by email with Resend and

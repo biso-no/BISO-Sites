@@ -4,6 +4,7 @@ import {
   receiptDateInOslo,
   todayInOslo,
 } from "@repo/shared/utils/oslo-time";
+import type { CheckinGrantView } from "@/lib/big-events/checkin/grants";
 import {
   formatOsloShortDay,
   joinOsloDateTime,
@@ -67,6 +68,24 @@ export function expiresAtFrom(
   return iso && Date.parse(iso) > now.getTime() ? iso : undefined;
 }
 
+/**
+ * A grant's buses as one line: "All buses", or the names the caller sees
+ * and how many buses of other campuses.
+ */
+export function grantBusesText(
+  grant: Pick<CheckinGrantView, "allBuses" | "buses" | "otherCampusBuses">,
+  words: { allBuses: string; otherCampus: (count: number) => string }
+): string {
+  if (grant.allBuses) {
+    return words.allBuses;
+  }
+  const names = grant.buses.map((bus) => bus.name);
+  if (grant.otherCampusBuses > 0) {
+    names.push(words.otherCampus(grant.otherCampusBuses));
+  }
+  return names.join(", ");
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The same check the server makes. */
@@ -77,6 +96,7 @@ export function isEmail(value: string): boolean {
 export type CheckinActionKind = "invite" | "resend" | "revoke" | "tick";
 
 export type RefusalKey =
+  | "ended"
   | "failed"
   | "grant.no_access"
   | "grant.not_found"
@@ -112,6 +132,9 @@ export function refusalKey(
 ): RefusalKey {
   if (action === "tick") {
     return isOneOf(error, TICK_ERRORS) ? `tick.${error}` : "failed";
+  }
+  if (error === "ended" && (action === "invite" || action === "resend")) {
+    return "ended";
   }
   if (action === "invite") {
     return isOneOf(error, INVITE_ERRORS) ? `invite.${error}` : "failed";

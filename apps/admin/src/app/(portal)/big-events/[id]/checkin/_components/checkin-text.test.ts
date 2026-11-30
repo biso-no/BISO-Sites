@@ -3,6 +3,7 @@ import {
   defaultBoardLeg,
   endFieldsFrom,
   expiresAtFrom,
+  grantBusesText,
   isEmail,
   osloWhen,
   refusalKey,
@@ -94,10 +95,35 @@ describe("refusalKey", () => {
     expect(refusalKey("revoke", "invalid")).toBe("failed");
     expect(refusalKey("tick", "not_on_bus")).toBe("tick.not_on_bus");
     expect(refusalKey("tick", "no_access")).toBe("tick.no_access");
+    expect(refusalKey("invite", "ended")).toBe("ended");
+    expect(refusalKey("resend", "ended")).toBe("ended");
   });
 
   test("anything else is the general sentence", () => {
     expect(refusalKey("tick", "boom")).toBe("failed");
     expect(refusalKey("invite", "not_on_bus")).toBe("failed");
   });
+});
+
+test("grantBusesText names the buses the caller sees", () => {
+  const words = {
+    allBuses: "All buses",
+    otherCampus: (count: number) => `${count} on other campuses`,
+  };
+  expect(
+    grantBusesText({ allBuses: true, buses: [], otherCampusBuses: 0 }, words)
+  ).toBe("All buses");
+  expect(
+    grantBusesText(
+      {
+        allBuses: false,
+        buses: [
+          { id: "b2", name: "Bus 2" },
+          { id: "b4", name: "Bus 4" },
+        ],
+        otherCampusBuses: 2,
+      },
+      words
+    )
+  ).toBe("Bus 2, Bus 4, 2 on other campuses");
 });

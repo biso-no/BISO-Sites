@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
       );
       const buses = groups
         .filter((bus) => maySeeBus(access, item.bigEventId, bus.$id))
-        .sort((a, b) => a.name.localeCompare(b.name, locale))
+        .sort((a, b) => a.name.localeCompare(b.name, locale, { numeric: true }))
         .map((bus) => ({
           campusId: bus.campus_id,
           homeDepartsAt: bus.home_departs_at,
