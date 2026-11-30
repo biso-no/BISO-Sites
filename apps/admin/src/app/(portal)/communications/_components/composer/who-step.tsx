@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Globe, User, Users } from "lucide-react";
+import { Bell, Globe, User } from "lucide-react";
 import {
   campusNameFor,
   isNationalOrUnset,
@@ -14,7 +14,6 @@ import {
 } from "@/lib/announcements/audience-policy";
 import { DepartmentCombobox } from "../../../_components/department-combobox";
 import type { ComposerValues } from "./composer-state";
-import { GroupPicker } from "./group-picker";
 import { PeoplePicker } from "./people-picker";
 import { ReachBox, type ReachRequest } from "./reach-box";
 import { BRAND, FieldLabel, Pill, SERIF } from "./ui";
@@ -46,12 +45,6 @@ const AUDIENCE_CARDS: Array<{
     id: "users",
     label: "Specific people",
   },
-  {
-    description: "e.g. everyone on Bus 2 of the Trondheim trip",
-    icon: Users,
-    id: "segment",
-    label: "A group from an event",
-  },
 ];
 
 type AudiencePatch = Partial<
@@ -62,12 +55,7 @@ type PeopleProps = Pick<
   React.ComponentProps<typeof PeoplePicker>,
   "resolve" | "search"
 >;
-type GroupProps = Pick<
-  React.ComponentProps<typeof GroupPicker>,
-  "listEvents" | "listGroups"
->;
-
-export interface WhoStepProps extends PeopleProps, GroupProps {
+export interface WhoStepProps extends PeopleProps {
   audienceContext: AudienceContext;
   getReach?: React.ComponentProps<typeof ReachBox>["getReach"];
   /** Overrides the department lookup, for tests. */
@@ -94,7 +82,7 @@ function campusFor(
   current: string | null
 ): string | null {
   const choices = allowedCampusChoices(ctx, type);
-  if (type === "users" || type === "segment") {
+  if (type === "users") {
     // Global admins keep what they had; campus admins get one of their own so
     // scoped history lists show the row.
     if (choices.allCampuses || ctx.roles.includes("globaladmin")) {
@@ -271,8 +259,6 @@ export function reachRequest(values: ComposerValues): ReachRequest {
 export function WhoStep({
   audienceContext,
   getReach,
-  listEvents,
-  listGroups,
   loadDepartments,
   lockDepartment,
   resolve,
@@ -387,19 +373,6 @@ export function WhoStep({
                   resolve={resolve}
                   search={search}
                   value={parseAudiencePeople(values.audience_value)}
-                />
-              )}
-              {card.id === "segment" && (
-                <GroupPicker
-                  listEvents={listEvents}
-                  listGroups={listGroups}
-                  onChange={(segmentId, segmentCampus) =>
-                    setAudience({
-                      audience_value: segmentId ?? "",
-                      ...(segmentId ? { campus_id: segmentCampus } : {}),
-                    })
-                  }
-                  value={values.audience_value || null}
                 />
               )}
             </AudienceCard>

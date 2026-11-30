@@ -8,8 +8,11 @@ import {
   bigEventAccess,
   canCreateBigEvent,
   canEditBigEventSettings,
+  canGrantEveryBus,
+  canManageCheckinGrant,
   canManageGroup,
   canManageMessage,
+  canSeeCheckinGrant,
   canSeeGroup,
   canSeeMessage,
   canSeeParticipant,
@@ -399,5 +402,95 @@ describe("messages (R22)", () => {
     expect(canManageMessage(bergenAccess, { campus_ids: [] })).toBe(false);
     expect(canManageMessage({ level: "full" }, { campus_ids: [] })).toBe(true);
     expect(canManageMessage(null, { campus_ids: [BERGEN] })).toBe(false);
+  });
+});
+
+describe("check-in grants (K7)", () => {
+  const bergenEditor: BigEventAccess = {
+    campusIds: [BERGEN],
+    canEditSettings: true,
+    level: "campus",
+  };
+  const bergenViewer: BigEventAccess = {
+    ...bergenEditor,
+    canEditSettings: false,
+  };
+  const buses = new Map([
+    ["b-bergen", { campus_id: BERGEN }],
+    ["b-oslo", { campus_id: OSLO }],
+  ]);
+
+  test("only full access gives every bus", () => {
+    expect(canGrantEveryBus({ level: "full" })).toBe(true);
+    expect(canGrantEveryBus(bergenEditor)).toBe(false);
+    expect(canGrantEveryBus(null)).toBe(false);
+  });
+
+  test("campus access manages grants naming only its own buses", () => {
+    const own = { bus_ids: ["b-bergen"] };
+    const mixed = { bus_ids: ["b-bergen", "b-oslo"] };
+    const every = { bus_ids: [] };
+    expect(canManageCheckinGrant(bergenEditor, own, buses)).toBe(true);
+    expect(canManageCheckinGrant(bergenEditor, mixed, buses)).toBe(false);
+    expect(canManageCheckinGrant(bergenEditor, every, buses)).toBe(false);
+    expect(canManageCheckinGrant(bergenEditor, { bus_ids: null }, buses)).toBe(
+      false
+    );
+    expect(canManageCheckinGrant({ level: "full" }, every, buses)).toBe(true);
+    expect(canManageCheckinGrant({ level: "full" }, mixed, buses)).toBe(true);
+  });
+
+  test("campus admins manage their own buses' grants without settings rights (R10)", () => {
+    // A National big event: no settings rights, still their own buses.
+    expect(
+      canManageCheckinGrant(bergenViewer, { bus_ids: ["b-bergen"] }, buses)
+    ).toBe(true);
+    expect(
+      canManageCheckinGrant(bergenViewer, { bus_ids: ["b-oslo"] }, buses)
+    ).toBe(false);
+    expect(canManageCheckinGrant(bergenViewer, { bus_ids: [] }, buses)).toBe(
+      false
+    );
+    expect(canManageCheckinGrant(null, { bus_ids: ["b-bergen"] }, buses)).toBe(
+      false
+    );
+  });
+
+  test("buses no longer on the big event don't count", () => {
+    expect(
+      canManageCheckinGrant(
+        bergenEditor,
+        { bus_ids: ["b-bergen", "b-gone"] },
+        buses
+      )
+    ).toBe(true);
+    // Nothing left that is theirs: for full access only.
+    expect(
+      canManageCheckinGrant(bergenEditor, { bus_ids: ["b-gone"] }, buses)
+    ).toBe(false);
+    expect(
+      canManageCheckinGrant({ level: "full" }, { bus_ids: ["b-gone"] }, buses)
+    ).toBe(true);
+  });
+
+  test("campus admins see grants with one of their buses, and all-bus grants (R11)", () => {
+    expect(
+      canSeeCheckinGrant(
+        bergenViewer,
+        { bus_ids: ["b-bergen", "b-oslo"] },
+        buses
+      )
+    ).toBe(true);
+    expect(canSeeCheckinGrant(bergenViewer, { bus_ids: [] }, buses)).toBe(true);
+    expect(
+      canSeeCheckinGrant(bergenViewer, { bus_ids: ["b-oslo"] }, buses)
+    ).toBe(false);
+    expect(
+      canSeeCheckinGrant(bergenViewer, { bus_ids: ["b-gone"] }, buses)
+    ).toBe(false);
+    expect(
+      canSeeCheckinGrant({ level: "full" }, { bus_ids: ["b-oslo"] }, buses)
+    ).toBe(true);
+    expect(canSeeCheckinGrant(null, { bus_ids: [] }, buses)).toBe(false);
   });
 });

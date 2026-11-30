@@ -50,6 +50,7 @@ export function isAudienceAllowed(
   switch (req.audienceType) {
     case "users":
       return true;
+    // existing segment announcements only; no new ones are created (big events stage 6).
     case "segment":
       return Boolean(
         req.segmentCampusId &&

@@ -376,6 +376,7 @@ export async function dispatchAnnouncement(
   }
 
   // `segment` resolves audience_value as a segment_id → its assigned members.
+  // `segment`: existing segment announcements only; no new ones are created (big events stage 6).
   // `users` treats audience_value as a JSON array of user ids.
   const rawUserIds =
     announcement.audience_type === AnnouncementsAudienceType.SEGMENT

@@ -243,12 +243,11 @@ const CONTENT_SHOTS: Shot[] = [
   }),
   shot({
     afterStep: "See who's coming",
-    caption:
-      "The logistics page of the members-only event, with its three RSVPs.",
+    caption: "The RSVP page of the members-only event, with its three RSVPs.",
     id: "events-rsvps",
     page: `${GUIDE}/events/run-the-event.mdx`,
     role: "globaladmin",
-    route: `/events/${MEMBERS_EVENT_ID}/segments`,
+    route: `/events/${MEMBERS_EVENT_ID}/rsvps`,
   }),
   shot({
     afterStep: "Start an announcement",

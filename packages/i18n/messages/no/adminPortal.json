@@ -65,7 +65,8 @@
       "groups": "Grupper",
       "settings": "Innstillinger",
       "messages": "Meldinger",
-      "content": "Innhold"
+      "content": "Innhold",
+      "checkin": "Innsjekk"
     },
     "participants": {
       "reach": {
@@ -922,6 +923,117 @@
           "failed": "Kunne ikke vise forhåndsvisningen. Prøv igjen om litt."
         }
       }
+    },
+    "checkin": {
+      "helpers": {
+        "title": "Hvem kan sjekke inn",
+        "help": "Folk du legger til her, kan skanne billetter og sjekke inn folk på bussene sine i BISO-appen til tilgangen deres slutter. De ser bare folkene på de bussene.",
+        "add": "Legg til noen",
+        "empty": "Ingen er lagt til ennå.",
+        "allBuses": "Alle busser",
+        "otherCampusBuses": "{count, plural, one {# buss på en annen campus} other {# busser på andre campuser}}",
+        "ends": "Tilgangen slutter {when}",
+        "ended": "Tilgangen sluttet {when}",
+        "inviteSent": "Invitasjon sendt {when}",
+        "inviteNotSent": "Invitasjonen ble ikke sendt på e-post. Trykk «Send på nytt».",
+        "status": {
+          "active": "Aktiv",
+          "expired": "Utløpt",
+          "revoked": "Fjernet"
+        },
+        "resend": "Send på nytt",
+        "resendLabel": "Send på nytt: {name}",
+        "resent": "Invitasjonen er sendt på nytt",
+        "revoke": "Fjern",
+        "revokeLabel": "Fjern tilgangen til {name}",
+        "revoked": "Tilgangen er fjernet",
+        "notEmailed": "Tilgangen er lagret, men e-posten kunne ikke sendes. Prøv «Send på nytt» om litt.",
+        "revokeDialog": {
+          "title": "Fjerne tilgangen til {name}?",
+          "description": "De kan ikke lenger skanne eller sjekke inn folk på disse bussene. Du kan legge dem til igjen senere.",
+          "confirm": "Fjern"
+        }
+      },
+      "contacts": {
+        "title": "Busskontakter",
+        "help": "En busskontakt med BISO-konto kan sjekke inn folk på sin egen buss uten å bli lagt til.",
+        "automatic": "Busskontakt (automatisk)",
+        "notLinked": "Ikke koblet til en konto",
+        "unnamed": "Uten navn",
+        "give": "Gi busskontakten tilgang",
+        "giveLabel": "Gi busskontakten tilgang: {bus}"
+      },
+      "form": {
+        "title": "Legg til en som kan sjekke inn",
+        "description": "Vi sender dem en invitasjon på e-post med lenke til BISO-appen.",
+        "email": "E-post",
+        "name": "Navn",
+        "buses": "Busser",
+        "ends": "Tilgangen slutter",
+        "endsHelp": "Aldri senere enn 24 timer etter at det store arrangementet slutter.",
+        "date": "dato",
+        "time": "klokkeslett",
+        "send": "Send invitasjon",
+        "sent": "Invitasjonen er sendt til {email}",
+        "merged": "{name} hadde allerede tilgang. Bussene deres er nå: {buses}.",
+        "errors": {
+          "email": "Skriv en e-postadresse, for eksempel navn@eksempel.no.",
+          "buses": "Velg minst én buss.",
+          "ends": "Velg en dato og et klokkeslett fram i tid."
+        }
+      },
+      "board": {
+        "title": "Live-oversikt",
+        "help": "Oppdateres hvert 15. sekund. Sjekk inn folk for hånd hvis billetten ikke lar seg skanne.",
+        "legLabel": "Hvilken vei",
+        "legs": {
+          "out": "Ut",
+          "home": "Hjem"
+        },
+        "updated": "Oppdatert {time}",
+        "stale": "Kunne ikke oppdatere. Vi prøver igjen om litt.",
+        "noBuses": "Ingen busser ennå. Legg dem til under Grupper.",
+        "onBoardOf": "{onBoard} av {total} om bord",
+        "leaves": "Går {time}",
+        "missing": "Mangler ({count})",
+        "everyone": "Alle er om bord.",
+        "nobody": "Ingen skal med denne bussen denne veien.",
+        "onBoard": "Om bord ({count})",
+        "checkIn": "Sjekk inn",
+        "checkInLabel": "Sjekk inn {name}",
+        "undo": "Angre",
+        "undoLabel": "Angre innsjekk for {name}",
+        "noPhone": "Mangler telefon",
+        "rodeOut": "Var med ut",
+        "method": {
+          "scan": "skannet",
+          "manual": "for hånd"
+        },
+        "checkedIn": "{name} er sjekket inn",
+        "undone": "{name} er ikke lenger sjekket inn"
+      },
+      "refusals": {
+        "invite": {
+          "invalid": "Sjekk e-postadressen og sluttdatoen. Slutten må være fram i tid.",
+          "no_access": "Du kan bare gi tilgang til busser fra din egen campus.",
+          "not_found": "En av bussene finnes ikke lenger. Last inn siden på nytt og prøv igjen."
+        },
+        "resend": {
+          "invalid": "Denne tilgangen er over, så det er ingenting å sende på nytt."
+        },
+        "grant": {
+          "no_access": "Du kan ikke endre tilgangen til denne personen.",
+          "not_found": "Denne tilgangen finnes ikke lenger. Noen kan ha fjernet den. Last inn siden på nytt."
+        },
+        "tick": {
+          "invalid": "Noe gikk galt. Last inn siden på nytt og prøv igjen.",
+          "no_access": "Du kan ikke sjekke inn folk på denne bussen.",
+          "not_found": "Denne bussen finnes ikke lenger. Noen kan ha slettet den.",
+          "not_on_bus": "Denne personen er ikke lenger på denne bussen. Oversikten er oppdatert."
+        },
+        "ended": "Tilgangen er allerede utløpt.",
+        "failed": "Det gikk ikke å lagre. Prøv igjen, eller last inn siden på nytt."
+      }
     }
   },
   "sidebar": {
@@ -1531,7 +1643,12 @@
     "deleteError": "Kunne ikke slette arrangement",
     "publishSuccess": "Arrangement publisert",
     "publishError": "Kunne ikke publisere arrangement",
-    "draftResumed": "Utkast gjenopptatt"
+    "draftResumed": "Utkast gjenopptatt",
+    "rsvps": {
+      "title": "RSVP-er",
+      "back": "Tilbake til arrangementet",
+      "description": "Studenter som har svart om de kommer, på biso.no eller i BISO-appen."
+    }
   },
   "news": {
     "title": "Nyheter",

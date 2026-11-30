@@ -7,6 +7,8 @@ export const BIG_EVENT_TABLES = {
   messages: "big_event_messages",
   messageRecipients: "big_event_message_recipients",
   content: "big_event_content",
+  checkins: "big_event_checkins",
+  checkinGrants: "big_event_checkin_grants",
 } as const;
 
 export const BIG_EVENT_STATUSES = ["draft", "published", "archived"] as const;
@@ -68,3 +70,9 @@ export const CONTENT_KINDS = [
   "link",
 ] as const;
 export type ContentKind = (typeof CONTENT_KINDS)[number];
+
+export const CHECKIN_ACTIONS = ["check_in", "undo"] as const;
+export type CheckinAction = (typeof CHECKIN_ACTIONS)[number];
+
+export const CHECKIN_METHODS = ["scan", "manual"] as const;
+export type CheckinMethod = (typeof CHECKIN_METHODS)[number];

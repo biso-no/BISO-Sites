@@ -1,7 +1,7 @@
 import type { EventRsvpStatus } from "@repo/shared/utils/event-rsvp";
 import { OSLO_TIME_ZONE } from "@repo/shared/utils/oslo-time";
 import { CalendarCheck } from "lucide-react";
-import type { EventRsvpEntry } from "../../../../_actions/event-segments";
+import type { EventRsvpEntry } from "../../../../_actions/event-rsvps";
 import { STUDIO, StudioPanel } from "../../../../_components/studio";
 
 const STATUS_ORDER: Record<EventRsvpStatus, number> = {

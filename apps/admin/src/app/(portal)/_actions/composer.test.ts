@@ -6,7 +6,6 @@ mock.module("server-only", () => ({}));
 
 const db = { getRow: mock(), listRows: mock() };
 const listSubscribers = mock();
-const listSegments = mock();
 
 mock.module("@repo/api/server", () => ({
   createAdminClient: mock(async () => ({
@@ -43,15 +42,10 @@ mock.module("next/cache", () => ({
     (...args: unknown[]) =>
       fn(...args),
 }));
-mock.module("./event-segments", () => ({ listSegments }));
-
 const {
   getAudienceReach,
-  getGroupById,
   getPeopleByIds,
   getLinkedContentPrefill,
-  listEventsWithGroups,
-  listGroupsForEvent,
   searchLinkableContent,
   searchPeople,
 } = await import("./composer");
@@ -78,7 +72,6 @@ beforeEach(() => {
   db.listRows.mockReset();
   db.getRow.mockReset();
   listSubscribers.mockReset();
-  listSegments.mockReset();
 });
 
 describe("searchLinkableContent", () => {
@@ -203,224 +196,6 @@ describe("searchPeople", () => {
   });
 });
 
-describe("listGroupsForEvent", () => {
-  test("maps segments", async () => {
-    listSegments.mockResolvedValue([
-      { $id: "s1", name: "Volunteers", member_count: 4, campus_id: "2" },
-    ]);
-    expect(await listGroupsForEvent("e1")).toEqual([
-      { id: "s1", name: "Volunteers", memberCount: 4, campusId: "2" },
-    ]);
-  });
-
-  const mixedGroups = [
-    { $id: "bergen", name: "Bergen bus", member_count: 4, campus_id: "2" },
-    { $id: "oslo", name: "Oslo bus", member_count: 5, campus_id: "1" },
-    { $id: "none", name: "Crew", member_count: 6, campus_id: null },
-  ];
-
-  function mockEvent(campusId: string) {
-    db.listRows.mockImplementation((_d: string, table: string) =>
-      Promise.resolve(
-        table === "events"
-          ? { rows: [{ $id: "e1", campus_id: campusId }], total: 1 }
-          : { rows: [], total: 0 }
-      )
-    );
-  }
-
-  test("a campus admin on a National event sees only their campus's groups", async () => {
-    currentCtx = {
-      ...baseCtx,
-      roles: ["campusadmin"],
-      managedCampusIds: ["2"],
-    };
-    listSegments.mockResolvedValue(mixedGroups);
-    mockEvent("5");
-    expect((await listGroupsForEvent("e1")).map((group) => group.id)).toEqual([
-      "bergen",
-    ]);
-  });
-
-  test("a campus-less group on the admin's own campus event is offered", async () => {
-    currentCtx = {
-      ...baseCtx,
-      roles: ["campusadmin"],
-      managedCampusIds: ["2"],
-    };
-    listSegments.mockResolvedValue(mixedGroups);
-    mockEvent("2");
-    expect((await listGroupsForEvent("e1")).map((group) => group.id)).toEqual([
-      "bergen",
-      "none",
-    ]);
-  });
-
-  test("a global admin sees every group", async () => {
-    listSegments.mockResolvedValue(mixedGroups);
-    mockEvent("5");
-    expect((await listGroupsForEvent("e1")).map((group) => group.id)).toEqual([
-      "bergen",
-      "oslo",
-      "none",
-    ]);
-  });
-});
-
-describe("listEventsWithGroups", () => {
-  function mockEventsWithGroups() {
-    db.listRows.mockImplementation((_d: string, table: string) => {
-      if (table === "event_segments") {
-        return Promise.resolve({
-          rows: [
-            { $id: "s1", event_id: "national-oslo-only", campus_id: "1" },
-            { $id: "s2", event_id: "national-mixed", campus_id: "1" },
-            { $id: "s3", event_id: "national-mixed", campus_id: "2" },
-            { $id: "s4", event_id: "bergen-event", campus_id: null },
-          ],
-        });
-      }
-      return Promise.resolve({
-        rows: [
-          { $id: "national-oslo-only", campus_id: "5", translation_refs: [] },
-          { $id: "national-mixed", campus_id: "5", translation_refs: [] },
-          { $id: "bergen-event", campus_id: "2", translation_refs: [] },
-        ],
-      });
-    });
-  }
-
-  test("a campus admin is not offered an event with only other campuses' groups", async () => {
-    currentCtx = {
-      ...baseCtx,
-      roles: ["campusadmin"],
-      managedCampusIds: ["2"],
-    };
-    mockEventsWithGroups();
-    expect((await listEventsWithGroups("")).map((event) => event.id)).toEqual([
-      "national-mixed",
-      "bergen-event",
-    ]);
-  });
-
-  test("a global admin is offered every event with groups", async () => {
-    mockEventsWithGroups();
-    expect((await listEventsWithGroups("")).map((event) => event.id)).toEqual([
-      "national-oslo-only",
-      "national-mixed",
-      "bergen-event",
-    ]);
-  });
-});
-
-describe("getGroupById", () => {
-  function mockGroup(eventCampus: string, groupCampus: string | null = null) {
-    db.listRows.mockImplementation((_d: string, table: string) => {
-      if (table === "event_segments") {
-        return Promise.resolve({
-          rows: [{ $id: "s1", event_id: "e1", campus_id: groupCampus }],
-        });
-      }
-      if (table === "segment_members") {
-        return Promise.resolve({ rows: [], total: 34 });
-      }
-      return Promise.resolve({
-        rows: [
-          {
-            $id: "e1",
-            campus_id: eventCampus,
-            translation_refs: [{ locale: "en", title: "Trondheim trip" }],
-          },
-        ],
-      });
-    });
-    db.getRow.mockResolvedValue({
-      $id: "s1",
-      campus_id: groupCampus,
-      event_id: "e1",
-      name: "Bus 2",
-    });
-  }
-
-  test("names the group and its event, with the event's campus", async () => {
-    mockGroup("3");
-    expect(await getGroupById("s1")).toEqual({
-      campusId: "3",
-      eventCampusId: "3",
-      eventId: "e1",
-      eventTitle: "Trondheim trip",
-      groupId: "s1",
-      groupName: "Bus 2",
-      memberCount: 34,
-    });
-  });
-
-  test("a group on another campus's event is out of scope", async () => {
-    currentCtx = {
-      ...baseCtx,
-      roles: ["campusadmin"],
-      managedCampusIds: ["2"],
-    };
-    mockGroup("1");
-    expect(await getGroupById("s1")).toBeNull();
-  });
-
-  test("a campus admin cannot read a group whose own campus is another one", async () => {
-    currentCtx = {
-      ...baseCtx,
-      roles: ["campusadmin"],
-      managedCampusIds: ["2"],
-    };
-    mockGroup("2", "1");
-    expect(await getGroupById("s1")).toBeNull();
-  });
-
-  test("a campus admin cannot read a group on a National event", async () => {
-    currentCtx = {
-      ...baseCtx,
-      roles: ["campusadmin"],
-      managedCampusIds: ["2"],
-    };
-    mockGroup("5");
-    expect(await getGroupById("s1")).toBeNull();
-  });
-
-  test("a campus admin can read a group on their own campus", async () => {
-    currentCtx = {
-      ...baseCtx,
-      roles: ["campusadmin"],
-      managedCampusIds: ["2"],
-    };
-    mockGroup("2");
-    expect((await getGroupById("s1"))?.groupName).toBe("Bus 2");
-  });
-
-  test("a group with its own campus keeps its event's campus apart", async () => {
-    mockGroup("5", "2");
-    expect(await getGroupById("s1")).toMatchObject({
-      campusId: "2",
-      eventCampusId: "5",
-    });
-  });
-
-  test("a global admin reads groups on any campus or National events", async () => {
-    mockGroup("2", "1");
-    expect((await getGroupById("s1"))?.campusId).toBe("1");
-    mockGroup("5");
-    expect((await getGroupById("s1"))?.campusId).toBe("5");
-  });
-
-  test("a missing group is null", async () => {
-    db.listRows.mockResolvedValue({ rows: [] });
-    expect(await getGroupById("nope")).toBeNull();
-  });
-
-  test("a department user gets null", async () => {
-    currentCtx = { ...baseCtx, roles: ["department"] };
-    expect(await getGroupById("s1")).toBeNull();
-  });
-});
-
 describe("getAudienceReach", () => {
   test("topic events at Bergen sums both languages", async () => {
     listSubscribers.mockImplementation(
@@ -481,6 +256,23 @@ describe("getAudienceReach audience checks", () => {
     expect(reach).toEqual({ count: 3, sentence: "3 people" });
   });
 
+  test("no group-from-an-event audience: a stored group is not counted", async () => {
+    const segmentReq = {
+      audienceType: "segment" as const,
+      audienceValue: "s1",
+      campusId: null,
+    };
+    const unavailable = {
+      count: null,
+      sentence: "Reach unavailable right now",
+    };
+    expect(await getAudienceReach(segmentReq)).toEqual(unavailable);
+    currentCtx = campusAdmin();
+    expect(await getAudienceReach(segmentReq)).toEqual(unavailable);
+    expect(db.listRows).not.toHaveBeenCalled();
+    expect(db.getRow).not.toHaveBeenCalled();
+  });
+
   test("broadcast to another campus is unavailable for a campus admin", async () => {
     currentCtx = campusAdmin();
     const reach = await getAudienceReach({
@@ -490,48 +282,6 @@ describe("getAudienceReach audience checks", () => {
     });
     expect(reach.count).toBeNull();
     expect(listSubscribers).not.toHaveBeenCalled();
-  });
-
-  function mockSegment(eventCampus: string) {
-    db.listRows.mockImplementation((_d: string, table: string) => {
-      if (table === "event_segments") {
-        return Promise.resolve({
-          rows: [{ $id: "s1", event_id: "e1", campus_id: null }],
-        });
-      }
-      if (table === "events") {
-        return Promise.resolve({
-          rows: [{ $id: "e1", campus_id: eventCampus }],
-        });
-      }
-      return Promise.resolve({ rows: [], total: 7 });
-    });
-    db.getRow.mockResolvedValue({ $id: "s1", name: "Crew" });
-  }
-  const segmentReq = {
-    audienceType: "segment" as const,
-    audienceValue: "s1",
-    campusId: null,
-  };
-
-  test("a campus-less group uses its event's campus", async () => {
-    currentCtx = campusAdmin();
-    mockSegment("2");
-    expect(await getAudienceReach(segmentReq)).toEqual({
-      count: 7,
-      sentence: "7 people in Crew",
-    });
-  });
-
-  test("a campus-less group on another campus's event is refused", async () => {
-    currentCtx = campusAdmin();
-    mockSegment("1");
-    expect((await getAudienceReach(segmentReq)).count).toBeNull();
-  });
-
-  test("a missing segment is unavailable", async () => {
-    db.listRows.mockResolvedValue({ rows: [] });
-    expect((await getAudienceReach(segmentReq)).count).toBeNull();
   });
 });
 

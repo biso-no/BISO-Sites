@@ -1,5 +1,6 @@
 import { Query } from "@repo/api";
 import type {
+  BigEventCheckinGrantRow,
   BigEventGroupRow,
   BigEventMessageRow,
   BigEventParticipantRow,
@@ -177,6 +178,65 @@ export function canSeeGroup(
   group: Pick<BigEventGroupRow, "campus_id">
 ): boolean {
   return canManageGroup(access, group);
+}
+
+/**
+ * Whether the caller may give check-in access to every bus of the big event
+ * (plan K7): full access only; campus access names its own buses.
+ */
+export function canGrantEveryBus(access: BigEventAccess): boolean {
+  return access !== null && access.level === "full";
+}
+
+type GrantBuses = ReadonlyMap<string, Pick<BigEventGroupRow, "campus_id">>;
+
+/** The grant's named buses that are still on the big event. */
+function namedBuses(
+  grant: Pick<BigEventCheckinGrantRow, "bus_ids">,
+  buses: GrantBuses
+): Pick<BigEventGroupRow, "campus_id">[] {
+  return (grant.bus_ids ?? []).flatMap((id) => {
+    const bus = buses.get(id);
+    return bus ? [bus] : [];
+  });
+}
+
+/**
+ * Whether the caller may resend or revoke a check-in grant, or change it on a
+ * new invite (ruling R10, amending K7). Full access manages every grant.
+ * Campus access, on National big events too, manages grants whose named
+ * buses (those still on the big event, in `buses`) are all buses it manages;
+ * a grant for every bus (no `bus_ids`) is for full access.
+ */
+export function canManageCheckinGrant(
+  access: BigEventAccess,
+  grant: Pick<BigEventCheckinGrantRow, "bus_ids">,
+  buses: GrantBuses
+): boolean {
+  if (canGrantEveryBus(access)) {
+    return true;
+  }
+  const named = namedBuses(grant, buses);
+  return named.length > 0 && named.every((bus) => canManageGroup(access, bus));
+}
+
+/**
+ * Whether a check-in grant shows to the caller (ruling R11): full access sees
+ * every grant; campus access sees grants for every bus and grants naming at
+ * least one bus it sees, so other campuses' helpers stay hidden.
+ */
+export function canSeeCheckinGrant(
+  access: BigEventAccess,
+  grant: Pick<BigEventCheckinGrantRow, "bus_ids">,
+  buses: GrantBuses
+): boolean {
+  if (access === null) {
+    return false;
+  }
+  if (canGrantEveryBus(access) || (grant.bus_ids ?? []).length === 0) {
+    return true;
+  }
+  return namedBuses(grant, buses).some((bus) => canSeeGroup(access, bus));
 }
 
 /**

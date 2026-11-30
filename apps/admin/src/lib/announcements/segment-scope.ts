@@ -17,6 +17,8 @@ export interface RowLister {
  * Resolve the campus a segment message is scoped to (the segment's own campus,
  * else its event's), or null when the segment or its event is missing or out
  * of the caller's event scope.
+ *
+ * Serves existing segment announcements only; no new ones are created (big events stage 6).
  */
 export async function resolveSegmentCampus(
   db: RowLister,

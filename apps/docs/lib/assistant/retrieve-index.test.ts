@@ -22,7 +22,7 @@ const QUESTIONS: [question: string, page: string][] = [
   ["How do I add a product to the shop?", "/guide/shop/add-a-product"],
   [
     "How do I import the attendee list for an event?",
-    "/guide/events/run-the-event",
+    "/guide/big-events/import-and-connect",
   ],
   [
     "How do I send a candidate a booking link?",

@@ -9,7 +9,7 @@ import {
 import { act, createElement } from "react";
 import type { Root } from "react-dom/client";
 import { installReactDom, type TestElement } from "@/test/react-dom-harness";
-import type { EventRsvpEntry } from "../../../../_actions/event-segments";
+import type { EventRsvpEntry } from "../../../../_actions/event-rsvps";
 import { RsvpPanel, sortRsvpEntries } from "./rsvp-panel";
 
 const installedDom = installReactDom();

@@ -1,6 +1,8 @@
 import type { Models } from "@repo/api";
 import type {
   BigEventStatus,
+  CheckinAction,
+  CheckinMethod,
   ContentKind,
   DeliveryChannel,
   DeliveryKind,
@@ -173,4 +175,27 @@ export interface BigEventContentRow extends Models.Row {
   title_no: string | null;
   updated_by: string | null;
   url: string | null;
+}
+
+export interface BigEventCheckinRow extends Models.Row {
+  action: CheckinAction;
+  at: string;
+  big_event_id: string;
+  by_user_id: string;
+  group_id: string;
+  leg: GroupLeg;
+  method: CheckinMethod;
+  participant_id: string;
+}
+
+export interface BigEventCheckinGrantRow extends Models.Row {
+  big_event_id: string;
+  bus_ids: string[] | null;
+  email: string;
+  expires_at: string | null;
+  granted_by: string;
+  invited_at: string | null;
+  name: string | null;
+  revoked_at: string | null;
+  user_id: string;
 }

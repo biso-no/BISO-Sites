@@ -4,6 +4,7 @@ import type { EventsStatus } from "@repo/api/types/appwrite";
 import type { EventRecord } from "@repo/shared/types/events";
 import {
   Bell,
+  CalendarCheck,
   CalendarDays,
   Copy,
   Filter,
@@ -1141,8 +1142,8 @@ function EventRow({
         <StatusPill status={event.status} />
         <div style={{ alignItems: "center", display: "flex", gap: 4 }}>
           <Link
-            aria-label="Logistics"
-            href={`/events/${event.$id}/segments`}
+            aria-label={t("rsvps.title")}
+            href={`/events/${event.$id}/rsvps`}
             style={{
               alignItems: "center",
               background: "rgba(255,255,255,.7)",
@@ -1155,9 +1156,9 @@ function EventRow({
               justifyItems: "center",
               width: 28,
             }}
-            title="Logistics"
+            title={t("rsvps.title")}
           >
-            <MapPin size={13} />
+            <CalendarCheck size={13} />
           </Link>
           <Link
             aria-label={labels.edit}

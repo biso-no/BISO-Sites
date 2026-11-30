@@ -10,6 +10,10 @@ const REACH_DEBOUNCE_MS = 400;
 export const REACH_UNAVAILABLE = "Reach unavailable right now";
 
 export interface ReachRequest {
+  /**
+   * "segment": existing segment announcements only; no new ones are created
+   * (big events stage 6). Their reach shows as unavailable.
+   */
   audienceType: "broadcast" | "topic" | "users" | "segment";
   audienceValue: string | null;
   campusId: string | null;
@@ -27,9 +31,6 @@ export type GetReach = (request: ReachRequest) => Promise<ReachResult>;
 export function incompleteHint(request: ReachRequest): string | null {
   if (request.audienceType === "users" && !request.userIds?.length) {
     return "Add people to see who it reaches.";
-  }
-  if (request.audienceType === "segment" && !request.audienceValue) {
-    return "Choose a group to see who it reaches.";
   }
   return null;
 }
