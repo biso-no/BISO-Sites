@@ -12,6 +12,11 @@ import { BIG_EVENT_TABLES } from "../tables";
 import type { BigEventCheckinGrantRow } from "../types";
 import { rowsWhereIn } from "../view/places";
 import { pickText } from "../view/types";
+import {
+  checkinAccessEnd,
+  checkinGrantStatus,
+  grantEndsAt,
+} from "./grant-status";
 
 export interface CheckinAccess {
   bigEventId: string;
@@ -36,7 +41,6 @@ interface ContactBusRow extends Models.Row {
 }
 
 const T = BIG_EVENT_TABLES;
-const DAY_MS = 86_400_000;
 
 interface Merged {
   busIds: Set<string> | "all";
@@ -88,10 +92,9 @@ export async function checkinAccessFor(input: {
     Query.equal("status", ["published"]),
     Query.select(["$id", "ends_at", "name_en", "name_no", "slug", "starts_at"]),
   ]);
-  const endOf = (event: EventRow) => Date.parse(event.ends_at) + DAY_MS;
   const events = new Map(
     published
-      .filter((event) => now.getTime() <= endOf(event))
+      .filter((event) => now.getTime() <= checkinAccessEnd(event))
       .map((event) => [event.$id, event])
   );
   if (events.size === 0) {
@@ -118,12 +121,7 @@ export async function checkinAccessFor(input: {
   const merged = new Map<string, Merged>();
   for (const grant of grants) {
     const event = events.get(grant.big_event_id);
-    const expires = grant.expires_at ? Date.parse(grant.expires_at) : null;
-    if (
-      !event ||
-      grant.revoked_at ||
-      (expires !== null && expires <= now.getTime())
-    ) {
+    if (!event || checkinGrantStatus(grant, event, now) !== "active") {
       continue;
     }
     const busIds = grant.bus_ids ?? [];
@@ -131,13 +129,13 @@ export async function checkinAccessFor(input: {
       merged,
       event.$id,
       busIds.length > 0 ? busIds : "all",
-      Math.min(expires ?? endOf(event), endOf(event))
+      grantEndsAt(grant, event)
     );
   }
   for (const bus of contactBuses) {
     const event = events.get(bus.big_event_id);
     if (event) {
-      merge(merged, event.$id, [bus.$id], endOf(event));
+      merge(merged, event.$id, [bus.$id], checkinAccessEnd(event));
     }
   }
 

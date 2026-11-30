@@ -1,5 +1,6 @@
 import { Query } from "@repo/api";
 import type {
+  BigEventCheckinGrantRow,
   BigEventGroupRow,
   BigEventMessageRow,
   BigEventParticipantRow,
@@ -177,6 +178,39 @@ export function canSeeGroup(
   group: Pick<BigEventGroupRow, "campus_id">
 ): boolean {
   return canManageGroup(access, group);
+}
+
+/**
+ * Whether the caller may give check-in access to every bus of the big event
+ * (plan K7): full access only; campus access names its own buses.
+ */
+export function canGrantEveryBus(access: BigEventAccess): boolean {
+  return access !== null && access.level === "full";
+}
+
+/**
+ * Whether the caller may resend or revoke a check-in grant, or change it on a
+ * new invite (plan K7): it takes the right to edit settings, and the caller
+ * must be able to give that grant now. A grant for every bus (no `bus_ids`)
+ * is for full access; one naming buses needs each named bus still on the big
+ * event (in `buses`) to be one the caller manages.
+ */
+export function canManageCheckinGrant(
+  access: BigEventAccess,
+  grant: Pick<BigEventCheckinGrantRow, "bus_ids">,
+  buses: ReadonlyMap<string, Pick<BigEventGroupRow, "campus_id">>
+): boolean {
+  if (!canEditBigEventSettings(access)) {
+    return false;
+  }
+  const named = grant.bus_ids ?? [];
+  if (named.length === 0) {
+    return canGrantEveryBus(access);
+  }
+  return named.every((id) => {
+    const bus = buses.get(id);
+    return bus === undefined || canManageGroup(access, bus);
+  });
 }
 
 /**
