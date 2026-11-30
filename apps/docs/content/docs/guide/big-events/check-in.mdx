@@ -17,11 +17,11 @@ covers:
 - The big event is published, and its buses are set up with the people in them. See [Buses and groups](/guide/big-events/buses-and-groups). Check-in only works on buses.
 - The screens follow your admin language. Each label is given in Norwegian first, with the English in brackets.
 - Helpers scan in the BISO app (from the January update). Each helper needs the app and a BISO account that uses the email you invite.
-- Campus admins can give access only for their own campus's buses, and only see the helpers for those buses.
+- Campus admins can give access only for their own campus's buses. They see the helpers for those buses, and the helpers who have every bus, read-only.
 
 </BeforeYouStart>
 
-Open the big event and go to **Innsjekk** (Check-in). The left side, **Hvem kan sjekke inn** (Who can check in), is for the people who check others in. The right side, **Live-oversikt** (Live board), shows how full each bus is.
+Open the big event and go to **Innsjekk** (Check-in). The left side, **Hvem kan sjekke inn** (Who can check in), is for the people who check others in. The right side, **Live-oversikt** (Live board), shows how full each bus is. On a phone or a narrow window, the live board comes first.
 
 ## Give someone access
 
@@ -33,14 +33,16 @@ Under **Hvem kan sjekke inn** (Who can check in), choose **Legg til noen** (Add 
 </Step>
 <Step title="Choose the buses">
 
-Under **Busser** (Buses), choose **Alle busser** (All buses), or tick the buses this person will check in on. A helper sees only the people on those buses.
+Under **Busser** (Buses), choose **Alle busser** (All buses), or tick the buses this person will check in on. When the form opens, nothing is chosen, unless there is only one bus you can choose or you opened it from a bus contact's row. It won't send until you choose. A helper sees only the people on those buses.
 
 Only global admins and the board that runs the big event can give access to all buses, or to buses from another campus. A campus admin picks from their own campus's buses.
 
 </Step>
 <Step title="Set when the access ends">
 
-**Tilgangen slutter** (Access ends) is a date and a time. It starts as the day after the big event, and it can never be later than that. Pick an earlier time if the helper only needs a day.
+**Tilgangen slutter** (Access ends) is a date and a time. It starts 24 hours after the big event ends, and it can never be later than that. Pick an earlier time if the helper only needs a day.
+
+Once those 24 hours have passed, you can't give anyone access. Sending the invite then says **Tilgangen er allerede utløpt.** (This access has already ended.)
 
 </Step>
 <Step title="Send the invite">
@@ -57,11 +59,19 @@ Each helper is listed with a status: **Aktiv** (Active), **Utløpt** (Expired) o
 - **Send på nytt** (Resend) sends the invite again. It is not available once the access is over.
 - **Fjern** (Revoke) takes the access away, after you confirm. The helper can no longer scan or check people in. You can add them again later.
 
+### Inviting someone who already has access
+
+Inviting someone again adds to the access they have. The buses you choose are added to theirs. If they already have **Alle busser** (All buses), or you choose it, they have all buses. The later of the two end times is kept, so a new invite never shortens their access. They get the invite email again, and the message says they already had access and which buses they have now.
+
+To give someone fewer buses or an earlier end, choose **Fjern** (Revoke) on their row, then invite them again with what they need.
+
+A campus admin never changes access they can't manage, such as a helper with all buses or with another campus's buses. Their invite gives that person a separate access for the campus admin's own buses.
+
 ### Bus contacts
 
-Under **Busskontakter** (Bus contacts), a bus contact whose BISO account is linked to the bus can check in on their own bus without being added. They show as **Busskontakt (automatisk)** (Bus contact (automatic)), or **Har ikke tilgang ennå** (No access yet) when no account is linked.
+Under **Busskontakter** (Bus contacts), a bus contact whose BISO account is linked to the bus can check in on their own bus without being added. They show as **Busskontakt (automatisk)** (Bus contact (automatic)), or **Ikke koblet til en konto** (Not linked to an account) when no account is linked to the bus.
 
-No form in the admin links a bus contact to an account yet. So for now, use **Gi busskontakten tilgang** (Give the bus contact access) on the bus's row. It opens the add form with the contact's name and the bus filled in. Type the email address and send the invite.
+No form in the admin links a bus contact to an account yet. So for now, use **Gi busskontakten tilgang** (Give the bus contact access) on the bus's row. It opens the add form with the contact's name and the bus filled in. Type the email address and send the invite. The row still says **Ikke koblet til en konto** (Not linked to an account) afterwards, because the invite gives access without linking the account to the bus. The contact is then listed under **Hvem kan sjekke inn** (Who can check in). Pressing the button again is harmless: inviting the same person only adds.
 
 ## What helpers do in the BISO app (from the January update)
 
@@ -79,7 +89,7 @@ The app answers each scan:
 | Already on board | They were checked in earlier. Nothing changes. |
 | Wrong bus | They have a seat on another bus. The answer names the right bus. |
 | No bus seat | They are on the participant list but have no seat on a bus for this leg. |
-| Not on the participant list | The pass belongs to someone who isn't a participant of this big event. |
+| Not on the participant list | No ticket on this big event is connected to the account this pass belongs to. If they have a ticket, find them in the bus list and check them in by hand. |
 | Invalid pass | The code isn't a valid BISO pass. |
 | Expired pass | The pass is out of date. Ask them to open it again in their app. |
 
@@ -94,7 +104,7 @@ Check-in needs an internet connection. There is no offline mode.
 **Live-oversikt** (Live board) shows one card for each bus you may see. Choose **Ut** (Out) or **Hjem** (Home) under **Hvilken vei** (Which way) to change leg. It opens on **Ut** (Out), and on **Hjem** (Home) from the day the first bus home leaves.
 
 - Each card shows the count, for example **47 av 50 om bord** (47 of 50 on board), and when the bus leaves.
-- **Mangler** (Missing) lists the people who are not on board yet, with their phone numbers. **Mangler telefon** (No phone) shows when the ticket has none.
+- **Mangler** (Missing) lists the people who are not on board yet, with their phone numbers. **Mangler telefon** (No phone) shows when the ticket has none. On **Hjem** (Home), people who were checked in on the way out come first, tagged **Var med ut** (Rode out).
 - **Sjekk inn** (Check in) next to a name checks that person in by hand.
 - **Om bord** (On board) lists who is on, and whether each was **skannet** (scanned) or ticked **for hånd** (by hand). **Angre** (Undo) removes a check-in.
 
@@ -110,7 +120,7 @@ Every check-in and every undo is stored with who did it, when, and whether it wa
 
 ## What happens next
 
-- Access ends at the time you set, at the latest the day after the big event. You can revoke it earlier.
+- Access ends at the time you set, at the latest 24 hours after the big event ends. You can revoke it earlier.
 - 30 days after the big event ends, the system deletes all check-ins and all helper access.
 
 </WhatHappensNext>
@@ -119,6 +129,7 @@ Every check-in and every undo is stored with who did it, when, and whether it wa
 
 - Inviting a helper with a different email address than the one they sign in to the app with. Access follows the account.
 - Choosing **Alle busser** (All buses) for someone who only needs one bus.
+- Inviting a helper again to take buses away. A new invite only adds. Use **Fjern** (Revoke), then invite them again.
 - Expecting bus contacts to get access by themselves. Use **Gi busskontakten tilgang** (Give the bus contact access).
 - Waiting for the board to show a scan at once. It updates about every 15 seconds.
 - Expecting check-in to work without a connection.
