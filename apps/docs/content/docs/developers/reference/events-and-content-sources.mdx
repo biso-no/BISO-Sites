@@ -39,7 +39,7 @@ BISO publishes some of its events on Tickster, and sells their tickets there. Tw
 
 ### Ticket buyers sync
 
-**What it does.** Imports the people who bought tickets into `event_attendees`, for the Tickster events listed in `TICKSTER_EVENT_MAP`. It writes the same rows as the admin's CSV import of attendees, so the admin's event segments and the app's "Your trip" use them the same way. It links a buyer to an Appwrite user when their emails match exactly. Each run reads the purchases from the start, and every write updates the same row, so running it again is safe. If a purchase fails, the answer's `lastCursor` points at the first page that failed, and you can start a run from there with `?from=<cursor>`.
+**What it does.** Imports the people who bought tickets into `event_attendees`, for the Tickster events listed in `TICKSTER_EVENT_MAP`. The admin no longer has a screen for them: its event groups (segments) were retired, and big events have their own participant list. The sync and `event_attendees` wait to be removed. It links a buyer to an Appwrite user when their emails match exactly. Each run reads the purchases from the start, and every write updates the same row, so running it again is safe. If a purchase fails, the answer's `lastCursor` points at the first page that failed, and you can start a run from there with `?from=<cursor>`.
 
 **Code.** `apps/api/src/lib/tickster-sync.ts` and the route `POST /api/tickster/sync`. The Tickster client is `packages/connectors/src/tickster/client.ts`.
 
