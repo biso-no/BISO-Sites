@@ -65,7 +65,8 @@
       "groups": "Groups",
       "settings": "Settings",
       "messages": "Messages",
-      "content": "Content"
+      "content": "Content",
+      "checkin": "Check-in"
     },
     "participants": {
       "reach": {
@@ -921,6 +922,114 @@
           "invalid": "Couldn't show the preview. Reload the page.",
           "failed": "Couldn't show the preview. Try again in a moment."
         }
+      }
+    },
+    "checkin": {
+      "helpers": {
+        "title": "Who can check in",
+        "help": "The people you add here can scan tickets and tick people in on their buses in the BISO app until their access ends. They see only the people on those buses.",
+        "add": "Add someone",
+        "empty": "Nobody added yet.",
+        "allBuses": "All buses",
+        "otherCampusBuses": "{count, plural, one {# bus on another campus} other {# buses on other campuses}}",
+        "ends": "Access ends {when}",
+        "ended": "Access ended {when}",
+        "inviteSent": "Invite sent {when}",
+        "inviteNotSent": "The invite email wasn't sent. Use Resend.",
+        "status": {
+          "active": "Active",
+          "expired": "Expired",
+          "revoked": "Revoked"
+        },
+        "resend": "Resend",
+        "resendLabel": "Resend the invite to {name}",
+        "resent": "Invite sent again",
+        "revoke": "Revoke",
+        "revokeLabel": "Revoke access for {name}",
+        "revoked": "Access removed",
+        "notEmailed": "Access saved, but the email couldn't be sent. Try Resend in a moment.",
+        "revokeDialog": {
+          "title": "Revoke access for {name}?",
+          "description": "They can no longer scan or tick people in on these buses. You can add them again later.",
+          "confirm": "Revoke"
+        }
+      },
+      "contacts": {
+        "title": "Bus contacts",
+        "help": "A bus contact with a BISO account can check people in on their own bus without being added.",
+        "automatic": "Bus contact (automatic)",
+        "noAccess": "No access yet",
+        "unnamed": "No name",
+        "give": "Give the bus contact access",
+        "giveLabel": "Give the bus contact on {bus} access"
+      },
+      "form": {
+        "title": "Add someone who can check in",
+        "description": "We email them an invite with a link to the BISO app.",
+        "email": "Email",
+        "name": "Name",
+        "buses": "Buses",
+        "ends": "Access ends",
+        "endsHelp": "Never later than the day after the big event.",
+        "date": "date",
+        "time": "time",
+        "send": "Send invite",
+        "sent": "Invite sent to {email}",
+        "errors": {
+          "email": "Write an email address, like name@example.com.",
+          "buses": "Choose at least one bus.",
+          "ends": "Choose a date and time in the future."
+        }
+      },
+      "board": {
+        "title": "Live board",
+        "help": "Updates every 15 seconds. Tick people in by hand if their ticket won't scan.",
+        "legLabel": "Which way",
+        "legs": {
+          "out": "Out",
+          "home": "Home"
+        },
+        "updated": "Updated {time}",
+        "stale": "Couldn't update. We'll try again in a moment.",
+        "noBuses": "No buses yet. Add them on the Groups tab.",
+        "onBoardOf": "{onBoard} of {total} on board",
+        "leaves": "Leaves {time}",
+        "missing": "Missing ({count})",
+        "everyone": "Everyone is on board.",
+        "nobody": "Nobody rides this bus this way.",
+        "onBoard": "On board ({count})",
+        "checkIn": "Check in",
+        "checkInLabel": "Check in {name}",
+        "undo": "Undo",
+        "undoLabel": "Undo check-in for {name}",
+        "noPhone": "No phone",
+        "method": {
+          "scan": "scanned",
+          "manual": "by hand"
+        },
+        "checkedIn": "{name} is checked in",
+        "undone": "{name} is no longer checked in"
+      },
+      "refusals": {
+        "invite": {
+          "invalid": "Check the email address and the end date. The end must be in the future.",
+          "no_access": "You can only give access to buses from your own campus.",
+          "not_found": "One of the buses is gone. Reload the page and try again."
+        },
+        "resend": {
+          "invalid": "This access has ended, so there's nothing to resend."
+        },
+        "grant": {
+          "no_access": "You can't change this person's access.",
+          "not_found": "This access is gone. Someone may have removed it. Reload the page."
+        },
+        "tick": {
+          "invalid": "Something went wrong. Reload the page and try again.",
+          "no_access": "You can't check people in on this bus.",
+          "not_found": "This bus is gone. Someone may have deleted it.",
+          "not_on_bus": "This person isn't on this bus any more. The board is updated."
+        },
+        "failed": "Couldn't save. Try again, or reload the page."
       }
     }
   },

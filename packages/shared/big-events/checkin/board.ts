@@ -8,7 +8,7 @@ import "server-only";
 
 import { Query, type TablesDB } from "@repo/api";
 import { listAll } from "../messages/load";
-import { BIG_EVENT_TABLES, type GroupLeg } from "../tables";
+import { BIG_EVENT_TABLES, type CheckinMethod, type GroupLeg } from "../tables";
 import type {
   BigEventCheckinRow,
   BigEventGroupMemberRow,
@@ -28,6 +28,13 @@ export interface BoardLeg {
   /** The people not on board yet, by name. */
   missing: { name: string; participantId: string; phone: string | null }[];
   onBoard: number;
+  /** The people on board, by name, so an organizer can undo (ruling R8). */
+  onBoardPeople: {
+    at: string | null;
+    method: CheckinMethod | null;
+    name: string;
+    participantId: string;
+  }[];
   total: number;
 }
 
@@ -54,6 +61,8 @@ function boardLeg(
       ? [person]
       : [];
   });
+  const byName = (a: { name: string }, b: { name: string }) =>
+    compareNames(a.name, b.name);
   const missing = counted
     .filter((person) => !states.get(person.$id)?.checkedIn)
     .map((person) => ({
@@ -61,10 +70,23 @@ function boardLeg(
       participantId: person.$id,
       phone: person.phone,
     }))
-    .sort((a, b) => compareNames(a.name, b.name));
+    .sort(byName);
+  const onBoardPeople = counted
+    .flatMap((person) => {
+      const state = states.get(person.$id);
+      return state?.checkedIn ? [{ person, state }] : [];
+    })
+    .map(({ person, state }) => ({
+      at: state.at,
+      method: state.method,
+      name: personName(person.first_name, person.last_name),
+      participantId: person.$id,
+    }))
+    .sort(byName);
   return {
     missing,
-    onBoard: counted.length - missing.length,
+    onBoard: onBoardPeople.length,
+    onBoardPeople,
     total: counted.length,
   };
 }

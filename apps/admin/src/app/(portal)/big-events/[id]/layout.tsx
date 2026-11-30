@@ -59,6 +59,7 @@ export default async function BigEventLayout({
       <BigEventTabs
         bigEventId={event.$id}
         labels={{
+          checkin: t("tabs.checkin"),
           content: t("tabs.content"),
           groups: t("tabs.groups"),
           messages: t("tabs.messages"),

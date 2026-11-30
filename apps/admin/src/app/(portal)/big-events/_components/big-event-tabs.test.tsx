@@ -14,6 +14,7 @@ afterEach(() => mounter.unmount());
 afterAll(() => mounter.restore());
 
 const labels = {
+  checkin: "Check-in",
   content: "Content",
   groups: "Groups",
   messages: "Messages",
@@ -34,10 +35,23 @@ describe("BigEventTabs", () => {
       "Groups",
       "Content",
       "Messages",
+      "Check-in",
       "Settings",
     ]);
     const content = links[2];
     expect(content?.getAttribute("href")).toBe("/big-events/b1/content");
+  });
+
+  test("the tab sits after Messages", async () => {
+    const container = await mounter.mount(BigEventTabs, {
+      bigEventId: "b1",
+      labels,
+      showSettings: false,
+    });
+    const links = findElements(container, (element) => element.tagName === "A");
+    const names = links.map((link) => link.textContent);
+    expect(names.indexOf("Check-in")).toBe(names.indexOf("Messages") + 1);
+    expect(links.at(-1)?.getAttribute("href")).toBe("/big-events/b1/checkin");
   });
 
   test("everyone with access sees Content, also without Settings", async () => {

@@ -1,16 +1,17 @@
 import type { BoardBus } from "@repo/shared/big-events/checkin/board";
 import type { BusListPerson } from "@repo/shared/big-events/checkin/bus-list";
+import type { GroupLeg } from "@repo/shared/big-events/tables";
 import type {
-  CheckinBusRef,
   CheckinContactView,
   CheckinGrantView,
+  GrantableBus,
 } from "./grants";
 
 /** What the Check-in tab's actions answer when they succeed (plan K7). */
 
 export interface CheckinGrantsList {
   /** The buses the caller may name in a grant (ruling R10). */
-  buses: CheckinBusRef[];
+  buses: GrantableBus[];
   /** Full access only: a grant for every bus. */
   canGrantAllBuses: boolean;
   /** Whether the caller may add grants at all; each grant says if it may manage it. */
@@ -36,6 +37,8 @@ export interface CheckinInviteAnswer extends CheckinGrantAnswer {
 export interface CheckinBoardBus extends BoardBus {
   /** Whether the caller may tick and undo on this bus. */
   canTick: boolean;
+  /** When the bus leaves on each leg, for the leg the board opens on. */
+  departsAt: Record<GroupLeg, string | null>;
 }
 
 export interface CheckinBoard {

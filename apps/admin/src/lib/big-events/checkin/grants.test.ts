@@ -197,8 +197,8 @@ describe("checkinGrantView", () => {
 
 test("grantable buses: the ones the caller manages, by name", () => {
   expect(grantableBuses(bergenEditor, [...buses.values()])).toEqual([
-    { id: "Buss 2", name: "Buss 2" },
-    { id: "Buss 10", name: "Buss 10" },
+    { contactName: null, id: "Buss 2", name: "Buss 2" },
+    { contactName: null, id: "Buss 10", name: "Buss 10" },
   ]);
   // Campus admins on National big events too (ruling R10).
   expect(
@@ -206,10 +206,25 @@ test("grantable buses: the ones the caller manages, by name", () => {
       ...buses.values(),
     ])
   ).toEqual([
-    { id: "Buss 2", name: "Buss 2" },
-    { id: "Buss 10", name: "Buss 10" },
+    { contactName: null, id: "Buss 2", name: "Buss 2" },
+    { contactName: null, id: "Buss 10", name: "Buss 10" },
   ]);
   expect(grantableBuses(null, [...buses.values()])).toEqual([]);
+});
+
+test("grantable buses name a bus contact who has no access yet (ruling R9)", () => {
+  expect(
+    grantableBuses(bergenEditor, [
+      bus("Buss 2", { contact_name: " Kari " }),
+      bus("Buss 3", { contact_name: "Nils", contact_user_id: "u-nils" }),
+      bus("Buss 4", { contact_name: "  " }),
+    ])
+  ).toEqual([
+    { contactName: "Kari", id: "Buss 2", name: "Buss 2" },
+    // Nils already has access through his account.
+    { contactName: null, id: "Buss 3", name: "Buss 3" },
+    { contactName: null, id: "Buss 4", name: "Buss 4" },
+  ]);
 });
 
 test("bus contacts: buses the caller sees with a linked account", () => {

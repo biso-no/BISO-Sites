@@ -85,8 +85,25 @@ describe("checkinBoard", () => {
           campusId: "1",
           id: "b2",
           legs: {
-            home: { missing: [kari, ola], onBoard: 0, total: 2 },
-            out: { missing: [ola], onBoard: 1, total: 2 },
+            home: {
+              missing: [kari, ola],
+              onBoard: 0,
+              onBoardPeople: [],
+              total: 2,
+            },
+            out: {
+              missing: [ola],
+              onBoard: 1,
+              onBoardPeople: [
+                {
+                  at: "2027-01-24T07:10:00.000Z",
+                  method: "scan",
+                  name: "Kari Nordmann",
+                  participantId: "kari",
+                },
+              ],
+              total: 2,
+            },
           },
           name: "Bus 2",
         },
@@ -94,8 +111,32 @@ describe("checkinBoard", () => {
           campusId: "1",
           id: "b4",
           legs: {
-            home: { missing: [], onBoard: 1, total: 1 },
-            out: { missing: [], onBoard: 1, total: 1 },
+            home: {
+              missing: [],
+              onBoard: 1,
+              onBoardPeople: [
+                {
+                  at: "2027-01-27T10:30:00.000Z",
+                  method: "scan",
+                  name: "Per Olsen",
+                  participantId: "per",
+                },
+              ],
+              total: 1,
+            },
+            out: {
+              missing: [],
+              onBoard: 1,
+              onBoardPeople: [
+                {
+                  at: "2027-01-24T07:13:00.000Z",
+                  method: "scan",
+                  name: "Per Olsen",
+                  participantId: "per",
+                },
+              ],
+              total: 1,
+            },
           },
           name: "Bus 4",
         },
@@ -112,9 +153,22 @@ describe("checkinBoard", () => {
                 },
               ],
               onBoard: 0,
+              onBoardPeople: [],
               total: 1,
             },
-            out: { missing: [], onBoard: 1, total: 1 },
+            out: {
+              missing: [],
+              onBoard: 1,
+              onBoardPeople: [
+                {
+                  at: "2027-01-24T07:14:00.000Z",
+                  method: "scan",
+                  name: "Berit Bergensen",
+                  participantId: "berit",
+                },
+              ],
+              total: 1,
+            },
           },
           name: "Bus 9",
         },
@@ -122,12 +176,13 @@ describe("checkinBoard", () => {
           campusId: "1",
           id: "b10",
           legs: {
-            home: { missing: [], onBoard: 0, total: 0 },
+            home: { missing: [], onBoard: 0, onBoardPeople: [], total: 0 },
             out: {
               missing: [
                 { name: "Tor Ti", participantId: "tor", phone: "+47 tor" },
               ],
               onBoard: 0,
+              onBoardPeople: [],
               total: 1,
             },
           },
@@ -143,5 +198,40 @@ describe("checkinBoard", () => {
       event,
     });
     expect(some.buses.map((bus) => bus.id)).toEqual(["b4"]);
+  });
+
+  it("lists who is on board by name, for Undo", async () => {
+    // Ola is ticked in by hand first, Kari scanned a minute later.
+    seedCheckin(db, "c1", {
+      at: "2027-01-27T10:00:00.000Z",
+      group_id: "b2",
+      leg: "home",
+      method: "manual",
+      participant_id: "ola",
+    });
+    seedCheckin(db, "c2", {
+      at: "2027-01-27T10:01:00.000Z",
+      group_id: "b2",
+      leg: "home",
+      participant_id: "kari",
+    });
+
+    const board = await checkinBoard({ busIds: ["b2"], db: asDb(db), event });
+
+    expect(board.buses[0]?.legs.home.onBoardPeople).toEqual([
+      {
+        at: "2027-01-27T10:01:00.000Z",
+        method: "scan",
+        name: "Kari Nordmann",
+        participantId: "kari",
+      },
+      {
+        at: "2027-01-27T10:00:00.000Z",
+        method: "manual",
+        name: "Ola Hansen",
+        participantId: "ola",
+      },
+    ]);
+    expect(board.buses[0]?.legs.out.onBoardPeople).toEqual([]);
   });
 });

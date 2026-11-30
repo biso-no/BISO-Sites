@@ -201,7 +201,11 @@ function seed(extra: Record<string, FakeRow[]> = {}): void {
         contact_user_id: "u-kari",
       }),
       bus("Oslo B", "b1", "1"),
-      bus("Bergen 1", "wg", "2", { contact_user_id: "u-bc" }),
+      bus("Bergen 1", "wg", "2", {
+        contact_user_id: "u-bc",
+        home_departs_at: "2027-01-27T10:00:00.000Z",
+        out_departs_at: "2027-01-24T06:30:00.000Z",
+      }),
       bus("Oslo 1", "wg", "1", {
         contact_name: "Ola Oslo",
         contact_user_id: "u-oc",
@@ -281,7 +285,9 @@ describe("who can check in", () => {
     expect(mixed?.canManage).toBe(false);
     expect(listed.canManage).toBe(true);
     expect(listed.canGrantAllBuses).toBe(false);
-    expect(listed.buses).toEqual([{ id: "Bergen 1", name: "Bergen 1" }]);
+    expect(listed.buses).toEqual([
+      { contactName: null, id: "Bergen 1", name: "Bergen 1" },
+    ]);
 
     const board = await getCheckinBoard("wg");
     if (!board.ok) {
@@ -293,9 +299,15 @@ describe("who can check in", () => {
         { name: "ola Nordmann", participantId: "ola", phone: "+47 ola" },
       ],
       onBoard: 0,
+      onBoardPeople: [],
       total: 1,
     });
     expect(board.buses[0]?.canTick).toBe(true);
+    // The board opens on the leg of the day (Task 5).
+    expect(board.buses[0]?.departsAt).toEqual({
+      home: "2027-01-27T10:00:00.000Z",
+      out: "2027-01-24T06:30:00.000Z",
+    });
 
     currentCtx = globalAdmin;
     const all = await getCheckinBoard("wg");

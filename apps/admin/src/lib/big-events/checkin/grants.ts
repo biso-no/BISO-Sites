@@ -233,14 +233,28 @@ export function sortGrantViews(views: CheckinGrantView[]): CheckinGrantView[] {
   );
 }
 
+export interface GrantableBus extends CheckinBusRef {
+  /**
+   * The bus contact's name while they have no automatic access (no
+   * account on the bus), so the tab can offer to give them access (R9).
+   */
+  contactName: string | null;
+}
+
 /** The buses the caller may name in a grant, by name (ruling R10). */
 export function grantableBuses(
   access: BigEventAccess,
   buses: CheckinBus[]
-): CheckinBusRef[] {
+): GrantableBus[] {
   return buses
     .filter((bus) => canManageGroup(access, bus))
-    .map((bus) => ({ id: bus.$id, name: bus.name }))
+    .map((bus) => ({
+      contactName: bus.contact_user_id
+        ? null
+        : bus.contact_name?.trim() || null,
+      id: bus.$id,
+      name: bus.name,
+    }))
     .sort((a, b) => byName(a.name, b.name));
 }
 

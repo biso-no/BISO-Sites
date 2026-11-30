@@ -279,21 +279,24 @@ export async function getCheckinBoard(
   const visible = (await listEventBuses(db, bigEventId)).filter((bus) =>
     canSeeGroup(found.access, bus)
   );
-  const tickable = new Set(
-    visible
-      .filter((bus) => canManageGroup(found.access, bus))
-      .map((bus) => bus.$id)
-  );
+  const byId = busesById(visible);
   const board = await checkinBoard({
     busIds: visible.map((bus) => bus.$id),
     db,
     event: found.event,
   });
   return {
-    buses: board.buses.map((bus) => ({
-      ...bus,
-      canTick: tickable.has(bus.id),
-    })),
+    buses: board.buses.map((bus) => {
+      const row = byId.get(bus.id);
+      return {
+        ...bus,
+        canTick: row ? canManageGroup(found.access, row) : false,
+        departsAt: {
+          home: row?.home_departs_at ?? null,
+          out: row?.out_departs_at ?? null,
+        },
+      };
+    }),
     ok: true,
   };
 }
