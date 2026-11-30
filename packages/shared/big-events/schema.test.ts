@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   BIG_EVENT_STATUSES,
   BIG_EVENT_TABLES,
+  CHECKIN_ACTIONS,
+  CHECKIN_METHODS,
   CONTENT_KINDS,
   DELIVERY_CHANNELS,
   DELIVERY_KINDS,
@@ -194,6 +196,27 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     "auto_lang",
     "updated_by",
   ],
+  big_event_checkins: [
+    "big_event_id",
+    "group_id",
+    "leg",
+    "participant_id",
+    "action",
+    "method",
+    "by_user_id",
+    "at",
+  ],
+  big_event_checkin_grants: [
+    "big_event_id",
+    "user_id",
+    "email",
+    "name",
+    "bus_ids",
+    "expires_at",
+    "granted_by",
+    "revoked_at",
+    "invited_at",
+  ],
   big_event_message_recipients: [
     "big_event_id",
     "message_id",
@@ -237,6 +260,13 @@ describe("big events schema", () => {
       ...MESSAGE_STATUSES,
     ]);
     expect(elements("big_event_messages", "leg")).toEqual([...GROUP_LEGS]);
+    expect(elements("big_event_checkins", "leg")).toEqual([...GROUP_LEGS]);
+    expect(elements("big_event_checkins", "action")).toEqual([
+      ...CHECKIN_ACTIONS,
+    ]);
+    expect(elements("big_event_checkins", "method")).toEqual([
+      ...CHECKIN_METHODS,
+    ]);
     expect(elements("big_event_content", "kind")).toEqual([...CONTENT_KINDS]);
     expect(elements("big_event_content", "auto_lang")).toEqual(["no", "en"]);
     expect(elements("big_event_group_members", "leg")).toEqual([...GROUP_LEGS]);
