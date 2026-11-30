@@ -76,6 +76,8 @@ describe("POST /api/cron/cleanup-big-events", () => {
     });
     const response = await POST(request({ "x-cron-secret": SECRET }));
     expect(await response.json()).toEqual({
+      checkinGrantsDeleted: 1,
+      checkinsDeleted: 1,
       deliveriesDeleted: 1,
       groupsAnonymised: 0,
       membersDeleted: 2,
@@ -126,6 +128,38 @@ describe("POST /api/cron/cleanup-big-events", () => {
     expect(
       listRows.mock.calls.some(([, table]) => table === "big_event_messages")
     ).toBe(false);
+  });
+
+  it("deletes check-ins and check-in grants 30 days after the end", async () => {
+    listRows.mockImplementation((_db: string, table: string) => {
+      if (table === "big_events") {
+        return Promise.resolve(rows("e", 1));
+      }
+      if (table === "big_event_checkins") {
+        return Promise.resolve(rows("c", 3));
+      }
+      if (table === "big_event_checkin_grants") {
+        return Promise.resolve(rows("g", 2));
+      }
+      return Promise.resolve({ rows: [], total: 0 });
+    });
+
+    const body = await (
+      await POST(request({ "x-cron-secret": SECRET }))
+    ).json();
+
+    expect(body.checkinsDeleted).toBe(3);
+    expect(body.checkinGrantsDeleted).toBe(2);
+    expect(deleteRow).toHaveBeenCalledWith("app", "big_event_checkins", "c2");
+    expect(deleteRow).toHaveBeenCalledWith(
+      "app",
+      "big_event_checkin_grants",
+      "g1"
+    );
+    const checkinQuery = JSON.stringify(
+      listRows.mock.calls.find(([, table]) => table === "big_event_checkins")
+    );
+    expect(checkinQuery).toContain("e0");
   });
 
   it("deletes the big event's push copies and their inbox rows", async () => {
@@ -227,6 +261,8 @@ describe("POST /api/cron/cleanup-big-events", () => {
     listRows.mockResolvedValue({ rows: [], total: 0 });
     const response = await POST(request({ "x-cron-secret": SECRET }));
     expect(await response.json()).toEqual({
+      checkinGrantsDeleted: 0,
+      checkinsDeleted: 0,
       deliveriesDeleted: 0,
       groupsAnonymised: 0,
       membersDeleted: 0,

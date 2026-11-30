@@ -11,8 +11,8 @@ import { hasValidCronSecret } from "@/lib/cron-auth";
  * (`BIG_EVENTS_CLEANUP_URL`), which sends `x-cron-secret`; can also be hit
  * manually with `Authorization: Bearer ${CRON_SECRET}`.
  *
- * Deletes participants, group memberships, email deliveries, the
- * per-person copies of messages (`big_event_message_recipients`) and the
+ * Deletes participants, group memberships, email deliveries, bus
+ * check-ins and check-in access (grants), the per-person copies of messages (`big_event_message_recipients`) and the
  * pushes sent about the big event (`announcements` carrying its app link,
  * with their app inbox rows in `user_notifications`, ruling R34) 30 days
  * after a big event ends. The messages themselves stay for the history. The
@@ -248,6 +248,8 @@ export async function POST(request: Request) {
     let membersDeleted = 0;
     let deliveriesDeleted = 0;
     let messageRecipientsDeleted = 0;
+    let checkinsDeleted = 0;
+    let checkinGrantsDeleted = 0;
     let pushCopiesDeleted = 0;
     let pushInboxRowsDeleted = 0;
     let cursor: string | undefined;
@@ -288,6 +290,18 @@ export async function POST(request: Request) {
           event.$id,
           budget
         );
+        checkinsDeleted += await deleteForEvent(
+          db,
+          BIG_EVENT_TABLES.checkins,
+          event.$id,
+          budget
+        );
+        checkinGrantsDeleted += await deleteForEvent(
+          db,
+          BIG_EVENT_TABLES.checkinGrants,
+          event.$id,
+          budget
+        );
         if (typeof event.slug === "string" && event.slug !== "") {
           const pushes = await deletePushCopies(db, event.slug, budget);
           pushCopiesDeleted += pushes.announcements;
@@ -302,9 +316,11 @@ export async function POST(request: Request) {
     }
 
     console.log(
-      `[Big Event Cleanup] Deleted ${participantsDeleted} participants, ${membersDeleted} group members, ${deliveriesDeleted} deliveries, ${messageRecipientsDeleted} message recipients and ${pushCopiesDeleted} pushes with ${pushInboxRowsDeleted} inbox rows; anonymised ${groupsAnonymised} groups`
+      `[Big Event Cleanup] Deleted ${participantsDeleted} participants, ${membersDeleted} group members, ${deliveriesDeleted} deliveries, ${messageRecipientsDeleted} message recipients, ${checkinsDeleted} check-ins, ${checkinGrantsDeleted} check-in grants and ${pushCopiesDeleted} pushes with ${pushInboxRowsDeleted} inbox rows; anonymised ${groupsAnonymised} groups`
     );
     return NextResponse.json({
+      checkinGrantsDeleted,
+      checkinsDeleted,
       deliveriesDeleted,
       groupsAnonymised,
       membersDeleted,
